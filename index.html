@@ -231,12 +231,53 @@ table.data th:first-child,table.data td:first-child{text-align:left}
 .order button.shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60}
+.artbox{border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--tc) 9%,var(--paper));border:1px solid var(--line);box-shadow:var(--lift);padding:10px}
+.artbox svg{display:block;width:100%;height:auto}
+.tcard .th.art{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc) 10%,var(--paper));padding:8px}
+.tcard .th.art svg{width:100%;height:100%}
+.tcard .num{font:800 .8rem var(--f-b);color:var(--tc)}
+.part .tx2{display:flex;flex-direction:column;text-align:left}
+.part .tx2 small{font-weight:400;font-size:.82rem;color:var(--muted)}
+.sh-top .sub2{display:block;margin-top:6px;font-weight:700;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;min-height:42px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:#fff}
+.r3wrap{margin-top:14px;overflow-x:auto}
+.r3{display:inline-grid;grid-template-columns:auto auto;border:2px solid var(--tc);border-radius:12px;overflow:hidden;font:800 1.15rem var(--f-d)}
+.r3 span{padding:10px 20px;border:1px solid var(--line);text-align:center;white-space:nowrap}
+.r3 .x{color:var(--coral)}
+.formula s{text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.sortcard{font:800 1.35rem/1.25 var(--f-d);text-align:center;padding:26px 12px;background:var(--paper2);border-radius:14px;margin:12px 0}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cats button{min-height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;font-size:1rem}
+.cats button:hover:not(:disabled){border-color:var(--tc)}
+.wbox{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:14px 0}
+.wbox span{width:28px;height:36px;border:2px solid var(--line);border-radius:7px;display:grid;place-items:center;font:900 1.05rem var(--f-d)}
+.wbox span.gap{border:0;width:10px}
+.wbox span.f{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,var(--paper))}
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa div{background:var(--paper2);border-radius:12px;padding:10px 12px}
+.qa b{display:block;margin-bottom:2px}
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.trip div{border:1.5px dashed var(--tc);border-radius:8px;padding:8px;font-size:.85rem;min-height:120px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:42px}
+.checks input{width:20px;height:20px;accent-color:var(--tc)}
+.tri{max-width:240px;margin:8px auto 0}
+.tri svg{width:100%;height:auto;display:block}
+.race2{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.lane{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.lane span{font-weight:800}.lane small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.lane .trk{height:16px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.lane .trk i{display:block;height:100%;width:0;background:var(--tc);border-radius:99px}
+.lane b{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
 footer{margin-top:40px;color:var(--muted);font-size:.9rem;text-align:center}
 footer b{color:var(--coral)}
 
 @media(max-width:980px){
   .ig,.excard,.lab,.games{grid-template-columns:minmax(0,1fr)}
   .cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .side{width:220px}
 }
 @media(max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -250,6 +291,8 @@ footer b{color:var(--coral)}
   .hero .fig{min-height:280px}
   .cards{grid-template-columns:minmax(0,1fr)}
   .parts{grid-template-columns:minmax(0,1fr)}
+  .trip{grid-template-columns:minmax(0,1fr)}
+  .trip div{min-height:0}
   .sheet{top:auto;height:86%;border-radius:18px 18px 0 0}
   .lb-sc.zoom img{width:260%}
 }
@@ -459,9 +502,758 @@ let cssCache={};const clearCss=()=>{cssCache={}};matchMedia("(prefers-color-sche
 new MutationObserver(clearCss).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 const css=n=>{if(cssCache[n])return cssCache[n];probe.style.color="var("+n+")";return cssCache[n]=getComputedStyle(probe).color};
 let loops=[],observers=[],raceTimer=null;
-function stopLoops(){loops.forEach(h=>h.on=false);loops=[];observers.forEach(o=>o.disconnect());observers=[];clearInterval(raceTimer)}
+function stopLoops(){cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];loops.forEach(h=>h.on=false);loops=[];observers.forEach(o=>o.disconnect());observers=[];clearInterval(raceTimer)}
 function loop(fn){const h={on:true};const f=t=>{if(!h.on)return;fn(t);requestAnimationFrame(f)};requestAnimationFrame(f);loops.push(h);return()=>{h.on=false}}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= TEMAS NUEVOS ================= */
+const NEW=[
+{id:"sociedad",ic:"Cs",short:"Física y sociedad",title:"La Física ante la sociedad",tc:"#8b3fb0",
+ intro:"Qué es la ciencia, cómo se clasifica, qué ramas tiene la Física y cómo cambia nuestra vida con la tecnología. Incluye el proyecto «La física en mi bolsillo».",
+ parts:[
+ {t:"¿Qué es la ciencia?",sub:"Conocimiento verificable",q:"La palabra ciencia viene del latín scientia, que significa «conocimiento».",
+  mas:["Es un conjunto de conocimientos <b>verificables</b>, obtenidos de forma <b>sistemática</b> y <b>metódica</b>, sobre un objeto de estudio.","Se construye con <b>observaciones</b>, <b>experimentos</b> y <b>teorías</b>.","Es <b>acumulativa</b>: cada generación parte de lo que descubrieron las anteriores.","Analiza sus objetos de estudio de forma <b>cuantitativa</b> (con números) y <b>cualitativa</b> (con descripciones)."],
+  ej:"Saber que el agua hierve a 100 °C al nivel del mar es conocimiento científico: cualquiera puede comprobarlo con un termómetro.",
+  dato:"La ciencia moderna usa el método científico desde el siglo XVII; Galileo fue uno de sus iniciadores."},
+ {t:"Clasificación de las ciencias",sub:"Formales y fácticas",q:"Las ciencias se dividen en formales y fácticas; las fácticas, en naturales y sociales.",
+  mas:["<b>Formales:</b> estudian entidades abstractas, como los números o el razonamiento: lógica, matemáticas, estadística, informática.","<b>Fácticas naturales:</b> estudian la naturaleza, los fenómenos físicos y los seres vivos: física, química, biología, astronomía, geología, medicina.","<b>Fácticas sociales:</b> estudian al ser humano y la sociedad: historia, geografía, economía, psicología, sociología, lingüística.","Las fácticas se comprueban con hechos reales; las formales, con demostraciones."],
+  ej:"La Física (fáctica natural) necesita a las Matemáticas (formal) para escribir sus leyes, como v = d ÷ t.",
+  dato:"«Fáctico» viene del latín factum, que significa «hecho»."},
+ {t:"Origen de la palabra Física",sub:"Del griego physis",q:"La palabra física proviene del griego physis, que significa «naturaleza».",
+  mas:["En la antigua Grecia se usaba para referirse al estudio de la naturaleza, sus cambios y los fenómenos que ocurren en ella.","Después pasó al latín como <i>physica</i>.","Con el tiempo se convirtió en la ciencia que estudia la <b>materia</b>, la <b>energía</b>, el <b>movimiento</b>, las <b>fuerzas</b>, el <b>espacio</b> y el <b>tiempo</b>, y sus interacciones."],
+  ej:"La Física nos ayuda a entender por qué caen los objetos, cómo viaja la luz o cómo funciona un motor.",
+  dato:"Aristóteles escribió un libro llamado «Física» hace más de 2 300 años."},
+ {t:"Física clásica",sub:"Mecánica, óptica, acústica…",q:"Estudia los fenómenos que ocurren a velocidades pequeñas comparadas con la de la luz.",
+  mas:["<b>Mecánica:</b> el movimiento. Se divide en <b>cinemática</b> (describe el movimiento sin ver sus causas), <b>dinámica</b> (las fuerzas que lo causan, con las leyes de Newton) y <b>estática</b> (cuerpos en reposo o en equilibrio).","<b>Óptica:</b> los fenómenos relacionados con la luz.","<b>Acústica:</b> la producción, propagación y comportamiento del sonido.","<b>Electricidad y electromagnetismo:</b> las cargas eléctricas y la relación entre electricidad e imanes.","<b>Termodinámica:</b> el calor, la temperatura y las transformaciones de energía."],
+  ej:"Un audífono usa acústica; un foco, electricidad y óptica; un refrigerador, termodinámica.",
+  dato:"Las leyes de Newton, publicadas en 1687, son la base de la mecánica clásica."},
+ {t:"Física moderna",sub:"Átomos, partículas y la luz",q:"Estudia fenómenos a velocidades cercanas a la de la luz o a escalas muy pequeñas, como los átomos.",
+  mas:["<b>Física atómica:</b> la estructura de los átomos y el comportamiento de sus electrones.","<b>Física nuclear:</b> el núcleo del átomo y sus reacciones, como la fisión y la fusión.","<b>Física relativista:</b> el espacio, el tiempo y la gravedad cuando los objetos se mueven muy rápido (Einstein).","<b>Mecánica cuántica:</b> el comportamiento de partículas muy pequeñas que la física clásica no puede explicar."],
+  ej:"Los rayos X de un hospital y el GPS de tu celular funcionan gracias a la física moderna.",
+  dato:"El GPS corrige sus relojes con la teoría de la relatividad; sin esa corrección se equivocaría varios kilómetros cada día."},
+ {t:"Ciencia y tecnología",sub:"Explicar vs. resolver",q:"La ciencia busca explicar los fenómenos; la tecnología busca satisfacer las necesidades de la sociedad.",
+  mas:["<b>Ciencia:</b> explica hechos naturales y sociales, produce conocimientos generales, usa el método científico y se inclina por el mundo natural y social.","<b>Tecnología:</b> crea productos o servicios, usa el análisis y el diseño tecnológico y se inclina por las cosas artificiales.","La palabra tecnología viene del griego <i>techne</i> (arte u oficio) y <i>logos</i> (estudio).","Se ayudan entre sí: la ciencia permite inventar y los inventos, como el telescopio, permiten descubrir más."],
+  ej:"Entender las ondas electromagnéticas es ciencia; construir un horno de microondas es tecnología.",
+  dato:"Sin electricidad no habría celulares, internet, refrigeradores ni la mayoría de los aparatos que usas cada día."},
+ {t:"Impacto en la sociedad",sub:"Beneficios y riesgos",q:"La tecnología facilita nuestras actividades, pero si se usa de manera incorrecta puede causar problemas.",
+  mas:["<b>Beneficios:</b> nos permite comunicarnos rápido y ayuda en el entretenimiento, el trabajo, la educación, la medicina y el transporte.","<b>Riesgos:</b> contaminación, basura electrónica, dependencia, pérdida de privacidad y problemas sociales.","Usarla con responsabilidad también es parte de la cultura científica."],
+  ej:"Un celular te ayuda a investigar una tarea, pero también puede distraerte si no lo usas con medida.",
+  dato:"Las primeras computadoras ocupaban cuartos enteros; un celular actual es millones de veces más potente."},
+ {t:"Ciencia en México",sub:"Ayer y hoy",q:"Las culturas prehispánicas y muchos científicos mexicanos han hecho aportes importantes.",
+  mas:["<b>Mayas:</b> crearon un sistema de numeración con el cero, calendarios muy precisos, y observaron los eclipses y el ciclo de Venus.","<b>Mexicas:</b> construyeron acueductos, inventaron las chinampas para cultivar sobre el agua y usaron plantas medicinales.","<b>José Antonio de Alzate</b> (1737–1799): observó fenómenos atmosféricos y difundió las ciencias en la Nueva España.","<b>Alejandra Jaidar</b> (1938–1988): primera mujer graduada en Física en México; impulsó la física nuclear y la divulgación científica.","<b>Rodolfo Neri Vela</b> (1952): primer astronauta mexicano; viajó al espacio en 1985."],
+  ej:"El cero maya se usó siglos antes de que se conociera en Europa.",
+  dato:"Neri Vela viajó en el transbordador Atlantis, en la misión que puso en órbita el satélite mexicano Morelos II."}
+ ],
+ facts:"La Física es una ciencia fáctica natural: estudia hechos reales de la naturaleza y se apoya en las matemáticas.",
+ ex:[
+ {t:"Astronomía",q:"¿Qué tipo de ciencia es la Astronomía?",o:["Formal","Fáctica natural","Fáctica social"],c:1,s:["Pregúntate: ¿estudia ideas abstractas o hechos reales? Hechos reales: los astros existen.","Entonces es una ciencia <b>fáctica</b>.","¿Estudia la naturaleza o a la sociedad? La naturaleza.","Respuesta: ciencia <b>fáctica natural</b>."]},
+ {t:"Matemáticas",q:"¿Qué tipo de ciencia son las Matemáticas?",o:["Formal","Fáctica natural","Fáctica social"],c:0,s:["¿Estudia hechos reales o entidades abstractas? Los números son ideas: no los encuentras en la naturaleza como una piedra.","Sus resultados se comprueban con demostraciones, no con experimentos.","Respuesta: ciencia <b>formal</b>."]},
+ {t:"Historia",q:"¿Qué tipo de ciencia es la Historia?",o:["Formal","Fáctica natural","Fáctica social"],c:2,s:["¿Estudia hechos reales? Sí: lo que ocurrió en el pasado. Es <b>fáctica</b>.","¿Estudia la naturaleza o a las personas? Estudia a las sociedades humanas.","Respuesta: ciencia <b>fáctica social</b>."]},
+ {t:"Psicología",q:"¿Qué tipo de ciencia es la Psicología?",o:["Formal","Fáctica natural","Fáctica social"],c:2,s:["Estudia hechos reales: cómo pensamos y nos comportamos. Es <b>fáctica</b>.","Su objeto de estudio es el ser humano, individual y en sociedad.","Respuesta: ciencia <b>fáctica social</b>."]},
+ {t:"Física",q:"¿Qué tipo de ciencia es la Física?",o:["Formal","Fáctica natural","Fáctica social"],c:1,s:["Estudia hechos reales que se pueden medir: movimiento, luz, sonido, energía. Es <b>fáctica</b>.","Estudia fenómenos de la naturaleza.","Respuesta: ciencia <b>fáctica natural</b>, aunque usa mucho las matemáticas."]},
+ {t:"El arcoíris",q:"El arcoíris se forma cuando la luz del Sol se desvía dentro de las gotas de lluvia. ¿Qué rama de la Física lo estudia?",o:["Acústica","Óptica","Termodinámica","Mecánica"],c:1,s:["¿De qué fenómeno se trata? De la luz.","La rama que estudia la luz es la óptica.","Respuesta: <b>Óptica</b>. El fenómeno se llama refracción."]},
+ {t:"El refrigerador",q:"Un refrigerador saca el calor del interior para enfriar los alimentos. ¿Qué rama de la Física lo estudia?",o:["Óptica","Acústica","Termodinámica","Física nuclear"],c:2,s:["¿De qué se trata? De calor y temperatura.","La rama que estudia el calor y las transformaciones de energía es la termodinámica.","Respuesta: <b>Termodinámica</b>."]},
+ {t:"La velocidad del auto",q:"Quieres calcular a qué velocidad va un auto, sin importar qué lo mueve. ¿Qué rama de la mecánica usas?",o:["Cinemática","Dinámica","Estática","Óptica"],c:0,s:["Es un problema de movimiento: rama mecánica.","No te interesan las causas (las fuerzas), solo describir el movimiento.","Respuesta: <b>Cinemática</b>. Si te preguntaran qué fuerza necesita el motor, sería dinámica."]}
+ ],
+ quiz:[
+ {e:"🔬",q:"La palabra ciencia viene del latín scientia, que significa…",o:["Naturaleza","Conocimiento","Tecnología","Movimiento"],c:1,x:"Scientia significa conocimiento."},
+ {e:"🌿",q:"La palabra física viene del griego physis, que significa…",o:["Fuerza","Energía","Naturaleza","Cuerpo"],c:2,x:"Physis = naturaleza."},
+ {e:"🧮",q:"¿Cuál es una ciencia formal?",o:["Biología","Matemáticas","Historia","Química"],c:1,x:"Las matemáticas estudian entidades abstractas."},
+ {e:"🎧",q:"¿Qué rama de la Física estudia el sonido?",o:["Óptica","Acústica","Termodinámica","Mecánica"],c:1,x:"La acústica estudia la producción y propagación del sonido."},
+ {e:"🚀",q:"¿Quién fue el primer astronauta mexicano?",o:["Rodolfo Neri Vela","Mario Molina","José Antonio de Alzate","Alejandra Jaidar"],c:0,x:"Viajó al espacio en 1985."},
+ {e:"⚛️",q:"La física que estudia átomos y partículas muy pequeñas es la…",o:["Clásica","Moderna","Social","Formal"],c:1,x:"La física moderna estudia escalas atómicas y velocidades cercanas a la de la luz."},
+ {e:"📱",q:"¿Cuál es el propósito de la tecnología?",o:["Explicar el universo","Satisfacer necesidades de la sociedad","Hacer teorías","Clasificar las ciencias"],c:1,x:"La ciencia explica; la tecnología satisface necesidades."},
+ {e:"🌽",q:"¿Qué inventaron los mexicas para cultivar sobre el agua?",o:["Chinampas","Pirámides","El calendario","El telescopio"],c:0,x:"Las chinampas son terrenos de cultivo sobre lagos."}
+ ],
+ games:[
+ {type:"sort",title:"¿Qué tipo de ciencia es?",sub:"Clasifica cada ciencia.",cats:["Formal","Natural","Social"],items:[["Matemáticas",0],["Lógica",0],["Estadística",0],["Física",1],["Química",1],["Biología",1],["Geología",1],["Astronomía",1],["Historia",2],["Economía",2],["Psicología",2],["Sociología",2]]},
+ {type:"words",title:"Crucigrama de las ramas",sub:"Lee la pista y escribe la rama de la Física.",words:[["Estudia el movimiento de los cuerpos","MECANICA"],["Estudia los fenómenos relacionados con la luz","OPTICA"],["Estudia el sonido y las ondas que se propagan en un material","ACUSTICA"],["Estudia el calor y las transformaciones de energía","TERMODINAMICA"],["Estudia la atracción y repulsión de los imanes","MAGNETISMO"],["Estudia la estructura y el comportamiento del átomo","FISICA ATOMICA"],["Estudia las fuerzas que causan el movimiento","DINAMICA"],["Describe el movimiento sin fijarse en sus causas","CINEMATICA"]]}
+ ]
+},
+{id:"conversiones",ic:"⇄",short:"Conversión de unidades",title:"Conversión de unidades",tc:"#9a6a00",
+ intro:"Cómo pasar de una unidad a otra con la regla de tres: sistema métrico, sistema inglés y tiempo. Incluye las unidades derivadas del SI.",
+ parts:[
+ {t:"Equivalencias",sub:"1 km = 1 000 m",q:"Sirven para convertir una magnitud de un sistema a otro de la misma especie, y entre múltiplos y submúltiplos.",
+  mas:["Una equivalencia dice cuánto vale una unidad en otra: 1 h = 60 min, 1 kg = 1 000 g.","Solo se convierten magnitudes de la <b>misma especie</b>: longitud con longitud, masa con masa. ¡Nunca metros a kilogramos!","En el sistema métrico las equivalencias son potencias de 10; en el sistema inglés, no."],
+  f:"1 m = 100 cm = 1 000 mm",fs:"1 km = 1 000 m · 1 kg = 1 000 g · 1 L = 1 000 mL",
+  ej:"Si 1 h = 60 min, entonces 3 h = 180 min.",
+  dato:"En 1791 el metro se definió como la diezmillonésima parte de la distancia del polo norte al ecuador."},
+ {t:"Pasos para convertir",sub:"3 pasos",q:"1) Conocer la equivalencia. 2) Colocar adecuadamente el factor de conversión. 3) Efectuar las operaciones y cancelar las unidades iguales.",
+  mas:["<b>Paso 1:</b> busca la equivalencia entre la unidad que tienes y la que quieres.","<b>Paso 2:</b> acomoda los datos en la tabla de la regla de tres: la equivalencia arriba, tu dato abajo, en la columna de su misma unidad.","<b>Paso 3:</b> multiplica en cruz, divide y cancela la unidad que aparece arriba y abajo."],
+  ej:"650 m a km: 1 km = 1 000 m → x = (1 km)(650 m) ÷ 1 000 m = 0.65 km.",
+  dato:"Cancelar unidades es la mejor forma de revisar: si al final no queda la unidad que buscas, algo salió mal."},
+ {t:"Regla de tres simple",sub:"Una proporción",q:"Es un procedimiento que permite calcular un valor desconocido a partir de otras tres cantidades relacionadas que forman una proporción.",
+  mas:["Los datos se acomodan en una tabla de 2 × 2.","Se multiplica en diagonal (en cruz) y se divide entre el número que queda solo.","La unidad repetida arriba y abajo de la fracción <b>se cancela</b>."],
+  f:"x = (b · c) ÷ a",fs:"Si a equivale a b, entonces c equivale a x",
+  ej:"Si 1 kg = 1 000 g, ¿cuántos kg son 6 850 g? x = (1 kg)(6 850 g) ÷ 1 000 g = 6.85 kg.",
+  dato:"La regla de tres también sirve en la vida diaria: recetas, precios y escalas de mapas."},
+ {t:"Sistema inglés",sub:"Pulgadas, pies, libras…",q:"Es el sistema de medidas que se usa principalmente en Estados Unidos.",
+  mas:["1 pulgada (in) = 2.54 cm","1 pie (ft) = 30.48 cm = 0.3048 m","1 yarda (yd) = 0.9144 m","1 milla (mi) = 1.609 km","1 libra (lb) = 453.6 g","1 galón (gal) = 3.785 L"],
+  ej:"Una pantalla de 50 pulgadas mide 50 × 2.54 = 127 cm en diagonal.",
+  dato:"Las pantallas y las llantas de bicicleta se siguen midiendo en pulgadas, incluso en México."},
+ {t:"Unidades de tiempo",sub:"No son decimales",q:"1 h = 60 min = 3 600 s",
+  mas:["El tiempo usa base 60 (sexagesimal), heredada de los babilonios.","De horas a segundos multiplica por 3 600; de segundos a horas, divide entre 3 600.","Cuidado: 1.5 h no es 1 h 50 min, sino 1 h 30 min."],
+  ej:"585 min ÷ 60 = 9.75 h, es decir, 9 h 45 min.",
+  dato:"Los babilonios usaban la base 60 porque 60 se divide exacto entre 2, 3, 4, 5, 6, 10, 12, 15, 20 y 30."},
+ {t:"Unidades derivadas",sub:"Combinan unidades básicas",q:"Se obtienen al combinar las siete unidades básicas del SI.",
+  mas:["<b>Fuerza</b> → newton (N) · <b>Trabajo, energía y calor</b> → joule (J) · <b>Presión</b> → pascal (Pa)","<b>Potencia</b> → watt (W) · <b>Frecuencia</b> → hertz (Hz) · <b>Carga eléctrica</b> → coulomb (C)","<b>Potencial eléctrico</b> → voltio (V) · <b>Resistencia eléctrica</b> → ohm (Ω)","<b>Área</b> → m² · <b>Volumen</b> → m³ · <b>Velocidad</b> → m/s · <b>Aceleración</b> → m/s² · <b>Densidad</b> → kg/m³","La <b>caloría</b> (cal) se usa para la energía de los alimentos, pero <b>no es del SI</b>: 1 cal = 4.184 J."],
+  ej:"Un foco de 10 W gasta 10 joules de energía cada segundo.",
+  dato:"Muchas unidades llevan el nombre de un científico: Newton, Joule, Pascal, Watt, Hertz, Volta, Ohm y Coulomb."},
+ {t:"Magnitudes e instrumentos",sub:"¿Con qué se mide?",q:"Cada magnitud básica tiene su instrumento de medición.",
+  mas:["<b>Longitud</b> (m) → cinta métrica, regla o flexómetro.","<b>Masa</b> (kg) → balanza o báscula.","<b>Tiempo</b> (s) → reloj o cronómetro.","<b>Temperatura</b> (K) → termómetro.","<b>Intensidad de corriente</b> (A) → amperímetro.","<b>Intensidad luminosa</b> (cd) → fotómetro.","<b>Cantidad de sustancia</b> (mol) → se calcula a partir de la masa."],
+  ej:"Para medir tu salón usas una cinta métrica; para saber tu masa, una báscula.",
+  dato:"La candela se basa en la luz de una vela común, que brilla con más o menos una candela."}
+ ],
+ facts:"Para convertir: equivalencia, regla de tres y cancelar unidades. Solo se convierten magnitudes de la misma especie.",
+ ex:[
+ {t:"m → km",q:"Convierte 650 metros a kilómetros.",s:["Equivalencia: 1 km = 1 000 m.","Regla de tres: 1 km → 1 000 m; x → 650 m.","x = (1 km)(650 m) ÷ 1 000 m. Los metros se cancelan.","x = 650 ÷ 1 000","Resultado: 0.65 km"],a:.65,u:"km"},
+ {t:"g → kg",q:"Convierte 6 850 gramos a kilogramos.",s:["Equivalencia: 1 kg = 1 000 g.","Regla de tres: 1 kg → 1 000 g; x → 6 850 g.","x = (1 kg)(6 850 g) ÷ 1 000 g","Resultado: 6.85 kg"],a:6.85,u:"kg"},
+ {t:"min → h",q:"Convierte 585 minutos a horas.",s:["Equivalencia: 1 h = 60 min.","Regla de tres: 1 h → 60 min; x → 585 min.","x = (1 h)(585 min) ÷ 60 min","Resultado: 9.75 h (9 h con 45 min)"],a:9.75,u:"h"},
+ {t:"km → m",q:"Convierte 3.28 kilómetros a metros.",s:["Equivalencia: 1 km = 1 000 m.","Regla de tres: 1 km → 1 000 m; 3.28 km → x.","x = (3.28 km)(1 000 m) ÷ 1 km","Resultado: 3 280 m"],a:3280,u:"m"},
+ {t:"in → cm",q:"Convierte 85 pulgadas a centímetros.",s:["Equivalencia: 1 in = 2.54 cm.","Regla de tres: 1 in → 2.54 cm; 85 in → x.","x = (85 in)(2.54 cm) ÷ 1 in","Resultado: 215.9 cm"],a:215.9,u:"cm"},
+ {t:"lb → g",q:"Convierte 35 libras a gramos.",s:["Equivalencia: 1 lb = 453.6 g.","Regla de tres: 1 lb → 453.6 g; 35 lb → x.","x = (35 lb)(453.6 g) ÷ 1 lb","Resultado: 15 876 g (si redondeas la libra a 454 g obtienes 15 890 g)"],a:15876,u:"g"},
+ {t:"gal → L",q:"Convierte 16.8 galones a litros.",s:["Equivalencia: 1 gal = 3.785 L.","Regla de tres: 1 gal → 3.785 L; 16.8 gal → x.","x = (16.8 gal)(3.785 L) ÷ 1 gal","Resultado: 63.59 L"],a:63.59,u:"L"},
+ {t:"ft → m",q:"Convierte 46 pies a metros.",s:["Equivalencia: 1 ft = 0.3048 m.","Regla de tres: 1 ft → 0.3048 m; 46 ft → x.","x = (46 ft)(0.3048 m) ÷ 1 ft","Resultado: 14.02 m"],a:14.02,u:"m"}
+ ],
+ quiz:[
+ {e:"📏",q:"¿Cuántos centímetros tiene 1 metro?",o:["10","100","1 000","0.01"],c:1,x:"centi = una centésima: 1 m = 100 cm."},
+ {e:"⚖️",q:"6 850 g equivalen a…",o:["68.5 kg","6.85 kg","0.685 kg","685 kg"],c:1,x:"Se divide entre 1 000."},
+ {e:"⏰",q:"¿Cuántos segundos tiene 1 hora?",o:["60","360","3 600","6 000"],c:2,x:"60 min × 60 s = 3 600 s."},
+ {e:"📺",q:"1 pulgada equivale a…",o:["1 cm","2.54 cm","30.48 cm","10 cm"],c:1,x:"1 in = 2.54 cm."},
+ {e:"💡",q:"¿En qué unidad del SI se mide la potencia?",o:["Joule","Watt","Pascal","Newton"],c:1,x:"La potencia se mide en watts (W)."},
+ {e:"🍫",q:"¿La caloría es una unidad del SI?",o:["Sí, es la de energía","No; la del SI es el joule","Sí, es la de temperatura","Sí, es la de masa"],c:1,x:"1 cal = 4.184 J; el SI usa el joule."},
+ {e:"🔁",q:"En la regla de tres, ¿qué pasa con la unidad que aparece arriba y abajo de la fracción?",o:["Se suma","Se cancela","Se eleva al cuadrado","Se duplica"],c:1,x:"Por eso el resultado queda en la unidad que buscas."},
+ {e:"🚫",q:"¿Se pueden convertir metros a kilogramos?",o:["Sí, multiplicando por 1 000","No, son magnitudes diferentes","Sí, dividiendo entre 1 000","Solo en el sistema inglés"],c:1,x:"Solo se convierten magnitudes de la misma especie."}
+ ],
+ games:[{type:"mem",title:"Memorama de unidades derivadas",pairs:[["Fuerza","newton (N)"],["Energía","joule (J)"],["Presión","pascal (Pa)"],["Potencia","watt (W)"],["Frecuencia","hertz (Hz)"],["Carga eléctrica","coulomb (C)"],["Velocidad","m/s"],["Densidad","kg/m³"]]}]
+},
+{id:"movimiento",ic:"v",short:"Movimiento",title:"Interacciones: la fuerza y el movimiento",tc:"#c2367a",
+ intro:"Movimiento, sistema de referencia, trayectoria, distancia, desplazamiento, rapidez y velocidad, magnitudes escalares y vectoriales, y el movimiento rectilíneo uniforme (MRU).",
+ parts:[
+ {t:"Movimiento",sub:"Cambio de posición",q:"Es el cambio continuo de posición que experimenta un cuerpo en un intervalo de tiempo, con respecto a un marco de referencia.",
+  mas:["Notamos que algo se mueve con los sentidos: la <b>vista</b> (cambia de posición), el <b>oído</b> (el ruido que hace) y el <b>tacto</b>.","Un <b>móvil</b> es todo cuerpo en movimiento del que se estudia su trayectoria, posición o velocidad.","El movimiento es <b>relativo</b>: depende de quién lo observa."],
+  ej:"Un pasajero sentado en el autobús está quieto respecto a su asiento, pero se mueve respecto a la calle.",
+  dato:"El movimiento es importante para nosotros: nos permite pasar de un lado a otro, mover objetos y hacer nuestras actividades."},
+ {t:"Cinemática y dinámica",sub:"Las ramas de la mecánica",q:"La cinemática estudia cómo se mueven los cuerpos; la dinámica, por qué se mueven.",
+  mas:["<b>Cinemática:</b> estudia la trayectoria, la velocidad y la aceleración, sin importar las causas.","<b>Dinámica:</b> estudia por qué se mueven los cuerpos, analizando las fuerzas que originan o modifican el movimiento.","<b>Estática:</b> estudia los cuerpos en reposo o en equilibrio."],
+  ej:"Calcular que un auto va a 60 km/h es cinemática; saber qué fuerza necesita el motor para acelerarlo es dinámica.",
+  dato:"«Cinemática» viene del griego kínēma, que significa movimiento."},
+ {t:"Sistema de referencia",sub:"¿Respecto a qué?",q:"Es un punto o conjunto de puntos respecto a los cuales se describe la posición y el movimiento de un cuerpo.",
+  mas:["Se suele representar con ejes <b>x</b> y <b>y</b>, como el plano cartesiano.","La posición se da con coordenadas: 3 m a la derecha y 2 m hacia arriba del origen.","Si cambias el sistema de referencia, cambia la descripción del movimiento."],
+  ej:"Una pelota lanzada describe una curva (parábola) vista desde el piso.",
+  dato:"Para el GPS, el sistema de referencia es el centro de la Tierra."},
+ {t:"Trayectoria y distancia",sub:"El camino recorrido",q:"La trayectoria es el camino o línea imaginaria que describe un objeto al desplazarse; la distancia es la longitud total de ese camino.",
+  mas:["La trayectoria puede ser <b>recta</b>, <b>curva</b>, <b>circular</b> o en <b>zigzag</b>.","La <b>distancia</b> es una magnitud <b>escalar</b>: se mide en metros o kilómetros.","Según su trayectoria, el movimiento es rectilíneo, curvilíneo, circular, parabólico u oscilatorio (como un péndulo)."],
+  ej:"El vuelo de una mariposa tiene una trayectoria irregular; un péndulo va y viene sobre un arco.",
+  dato:"Si das una vuelta completa a la cancha, la distancia recorrida es el perímetro de la cancha."},
+ {t:"Desplazamiento",sub:"Del inicio al final en línea recta",q:"Es la distancia en línea recta entre la posición inicial y la posición final de un cuerpo.",
+  mas:["Es una magnitud <b>vectorial</b>: tiene módulo (valor), dirección y sentido.","Siempre es una línea recta, sin importar el camino que se haya tomado.","Si regresas al punto de partida, tu desplazamiento es <b>cero</b>, aunque hayas caminado mucho."],
+  ej:"Vas de tu casa a la tienda (300 m) y regresas: recorriste 600 m de distancia, pero tu desplazamiento es 0 m.",
+  dato:"El desplazamiento nunca es mayor que la distancia recorrida."},
+ {t:"Rapidez y velocidad",sub:"No son lo mismo",q:"La rapidez indica qué tan aprisa se mueve un objeto; la velocidad, además, hacia dónde.",
+  mas:["<b>Rapidez:</b> magnitud escalar. Es la distancia recorrida entre el tiempo. Siempre es positiva.","<b>Velocidad:</b> magnitud vectorial. Es el desplazamiento entre el tiempo. Necesita dirección y sentido, y puede ser positiva, negativa o cero.","El velocímetro de un auto marca la rapidez, no la velocidad."],
+  f:"v = d ÷ t",fs:"en m/s o km/h",
+  ej:"Un avión a 800 km/h tiene esa rapidez; si va «a 800 km/h hacia el norte», esa es su velocidad.",
+  dato:"1 m/s = 3.6 km/h. Para pasar de km/h a m/s divide entre 3.6."},
+ {t:"Escalares y vectoriales",sub:"¿Necesita dirección?",q:"Una magnitud escalar se especifica con un número y una unidad; una vectorial necesita además dirección y sentido.",
+  mas:["<b>Escalares:</b> longitud, distancia, tiempo, masa, temperatura, edad, rapidez.","<b>Vectoriales:</b> desplazamiento, velocidad, aceleración, fuerza, peso.","Los vectores se dibujan como <b>flechas</b>: el largo es la magnitud y la punta indica el sentido."],
+  ej:"Decir «empuja con 20 N» no basta: hay que decir hacia dónde, por ejemplo «hacia la derecha».",
+  dato:"Magnitud es toda propiedad de los cuerpos o fenómenos que se puede medir con un número."},
+ {t:"Movimiento rectilíneo uniforme",sub:"Velocidad constante (MRU)",q:"En el MRU un cuerpo se mueve en línea recta con velocidad constante.",
+  mas:["Fórmula principal: <b>v = d ÷ t</b>.","Despeje 1: <b>d = v · t</b>. Despeje 2: <b>t = d ÷ v</b>.","<b>Despejar</b> es aislar la incógnita en uno de los lados de la ecuación para calcular su valor a partir de los datos conocidos.","Truco del triángulo: tapa la letra que buscas; d va arriba, v y t abajo. Solo funciona con fórmulas de tres literales."],
+  f:"v = d ÷ t · d = v · t · t = d ÷ v",fs:"Las unidades deben coincidir: km con h, o m con s",
+  ej:"Un ciclista va a 8 m/s durante 60 s: d = 8 × 60 = 480 m.",
+  dato:"Antes de calcular, convierte: si la velocidad está en km/h y el tiempo en minutos, pasa los minutos a horas."}
+ ],
+ facts:"Distancia y rapidez son escalares; desplazamiento y velocidad son vectoriales. En el MRU: v = d ÷ t.",
+ ex:[
+ {t:"Velocidad de un auto",q:"Un auto recorre 70 km en media hora. ¿Cuál es su velocidad?",s:["Datos: d = 70 km, t = ½ h = 0.5 h, v = ?","Fórmula: v = d ÷ t","Sustitución: v = 70 km ÷ 0.5 h","Resultado: v = 140 km/h"],a:140,u:"km/h"},
+ {t:"Ciclista en km/h",q:"Un ciclista recorre 3 600 m en 5 minutos. ¿Cuál es su velocidad en kilómetros por hora?",s:["Convierte la distancia: 3 600 m ÷ 1 000 = 3.6 km.","Convierte el tiempo: 5 min ÷ 60 = 0.0833 h.","Fórmula: v = d ÷ t","Sustitución: v = 3.6 km ÷ 0.0833 h","Resultado: v = 43.2 km/h"],a:43.2,u:"km/h"},
+ {t:"Auto en m/s",q:"Un automóvil recorre 12 km en 15 minutos. ¿Cuál es su velocidad en metros sobre segundo?",s:["Convierte: 12 km × 1 000 = 12 000 m.","Convierte: 15 min × 60 = 900 s.","Fórmula: v = d ÷ t","Sustitución: v = 12 000 m ÷ 900 s","Resultado: v ≈ 13.33 m/s"],a:13.33,u:"m/s"},
+ {t:"Distancia del ciclista",q:"Un ciclista se desplaza a 8 m/s durante 60 s. ¿Qué distancia alcanza?",s:["Datos: v = 8 m/s, t = 60 s, d = ?","Despeje: d = v · t","Sustitución: d = (8 m/s)(60 s). Los segundos se cancelan.","Resultado: d = 480 m"],a:480,u:"m"},
+ {t:"Tiempo del autobús",q:"Un autobús recorre 18 km a una velocidad de 54 km/h. ¿Cuántos minutos tarda?",s:["Datos: d = 18 km, v = 54 km/h, t = ?","Despeje: t = d ÷ v","Sustitución: t = 18 km ÷ 54 km/h = 0.333 h","Convierte a minutos: 0.333 h × 60 = 20 min","Resultado: t = 20 min"],a:20,u:"min"},
+ {t:"Autobús en segundos",q:"Un autobús recorre 2.4 km a 20 m/s. ¿Cuánto tiempo tarda?",s:["Convierte: 2.4 km = 2 400 m.","Despeje: t = d ÷ v","Sustitución: t = 2 400 m ÷ 20 m/s","Resultado: t = 120 s (2 minutos)"],a:120,u:"s"},
+ {t:"Motocicleta",q:"Una motocicleta viaja a 72 km/h. ¿Qué distancia recorre en 25 s? (en metros)",s:["Convierte la velocidad: 72 km/h ÷ 3.6 = 20 m/s.","Despeje: d = v · t","Sustitución: d = (20 m/s)(25 s)","Resultado: d = 500 m (0.5 km)"],a:500,u:"m"},
+ {t:"El atleta",q:"Un atleta corre a 15 km/h durante 30 min y después camina a 4 km/h durante 15 min. ¿Qué distancia recorre en total?",s:["Tramo 1: 30 min = 0.5 h → d₁ = 15 × 0.5 = 7.5 km.","Tramo 2: 15 min = 0.25 h → d₂ = 4 × 0.25 = 1 km.","Suma los tramos: d = 7.5 km + 1 km","Resultado: d = 8.5 km"],a:8.5,u:"km"}
+ ],
+ quiz:[
+ {e:"🚌",q:"Vas sentado en el autobús. ¿Respecto a qué estás en reposo?",o:["La calle","Tu asiento","Los árboles","El semáforo"],c:1,x:"El movimiento depende del sistema de referencia."},
+ {e:"🦋",q:"El camino que describe un cuerpo al moverse se llama…",o:["Desplazamiento","Trayectoria","Rapidez","Tiempo"],c:1,x:"La trayectoria puede ser recta, curva o en zigzag."},
+ {e:"🏃",q:"Das una vuelta completa a la cancha y llegas al mismo lugar. Tu desplazamiento es…",o:["El perímetro","Cero","El doble del perímetro","Infinito"],c:1,x:"Inicio y final son el mismo punto."},
+ {e:"🧭",q:"¿Cuál es una magnitud vectorial?",o:["Masa","Temperatura","Velocidad","Tiempo"],c:2,x:"La velocidad necesita dirección y sentido."},
+ {e:"✈️",q:"«800 km/h», sin decir hacia dónde, es…",o:["Velocidad","Rapidez","Desplazamiento","Aceleración"],c:1,x:"Sin dirección es una magnitud escalar: rapidez."},
+ {e:"📐",q:"Si buscas la distancia, ¿qué despeje usas?",o:["d = v · t","d = v ÷ t","d = t ÷ v","d = v + t"],c:0,x:"Tapa la d en el triángulo: quedan v y t juntas, se multiplican."},
+ {e:"🏍️",q:"72 km/h equivalen a…",o:["7.2 m/s","20 m/s","72 m/s","259 m/s"],c:1,x:"72 ÷ 3.6 = 20 m/s."},
+ {e:"⚙️",q:"La rama que estudia las causas del movimiento es la…",o:["Cinemática","Dinámica","Óptica","Acústica"],c:1,x:"La dinámica estudia las fuerzas que originan el movimiento."}
+ ],
+ games:[{type:"sort",title:"¿Escalar o vectorial?",sub:"Clasifica cada medida.",cats:["Escalar","Vectorial"],items:[["Masa: 50 kg",0],["Tiempo: 25 s",0],["Temperatura: 30 °C",0],["Distancia: 3 km",0],["Rapidez: 60 km/h",0],["Edad: 14 años",0],["Velocidad: 60 km/h hacia el norte",1],["Fuerza: 20 N hacia la derecha",1],["Desplazamiento: 5 m al este",1],["Peso: 490 N hacia abajo",1],["Aceleración: 9.8 m/s² hacia abajo",1]]}]
+},
+{id:"personajes",ic:"Hi",short:"Personajes de la Física",title:"Personajes de la Física",tc:"#7c5a2a",
+ intro:"De los filósofos griegos a Galileo y Newton: quiénes fueron, cuándo vivieron y qué aportaron. Compara el modelo geocéntrico con el heliocéntrico.",
+ parts:[
+ {t:"Tales de Mileto",sub:"c. 624 – 546 a.C. · Mileto, Grecia antigua",q:"Matemático y filósofo; afirmó que el fundamento de la naturaleza es el agua.",
+  mas:["Se le considera el primer filósofo griego: buscó explicar la naturaleza sin recurrir a los mitos.","Según la tradición, predijo un eclipse de Sol en el año 585 a.C.","Observó que el ámbar frotado atrae objetos ligeros y que la magnetita atrae el hierro: las primeras observaciones de electricidad y magnetismo."],
+  ej:"La palabra «electricidad» viene de élektron, el nombre griego del ámbar.",
+  dato:"El teorema de Tales, que se estudia en Matemáticas, lleva su nombre."},
+ {t:"Empédocles",sub:"c. 495 – 435 a.C. · Agrigento, Sicilia",q:"Propuso que los cuerpos están formados por cuatro elementos: aire, tierra, fuego y agua.",
+  mas:["Pensaba que dos fuerzas, el «amor» y el «odio», unían y separaban esos elementos.","Su idea de los cuatro elementos duró casi 2 000 años.","Hoy sabemos que la materia está formada por más de 100 elementos químicos."],
+  ej:"Para él, una piedra tenía mucha tierra; el humo, mucho aire y fuego.",
+  dato:"Aristóteles adoptó y difundió la teoría de los cuatro elementos."},
+ {t:"Demócrito",sub:"c. 460 – 370 a.C. · Abdera, Grecia",q:"Propuso que todos los cuerpos están compuestos por partículas pequeñas e invisibles: los átomos.",
+  mas:["«Átomo» significa «que no se puede dividir».","Su idea era filosófica: no tenía forma de comprobarla con experimentos.","En el siglo XIX, John Dalton retomó la idea con base en experimentos."],
+  ej:"Hoy sabemos que el átomo sí se divide: tiene protones, neutrones y electrones.",
+  dato:"Desarrolló la teoría atomista junto con su maestro Leucipo."},
+ {t:"Aristóteles",sub:"384 – 322 a.C. · Estagira, Grecia",q:"Filósofo y científico; estudió el movimiento, el tiempo, el espacio y los fenómenos naturales.",
+  mas:["Fue alumno de Platón, maestro de Alejandro Magno, y fundó su propia escuela: el <b>Liceo</b>.","Propuso que la Tierra estaba formada por 4 elementos y el cielo por un quinto: el <b>éter</b>.","Defendió el modelo <b>geocéntrico</b>: la Tierra inmóvil en el centro del universo.","Afirmó que los objetos pesados caen más rápido que los ligeros; Galileo demostró que era falso."],
+  ej:"Aunque algunas de sus ideas se corrigieron después, sirvieron de referencia a científicos como Galileo.",
+  dato:"Estudió muchísimos temas: animales, plantas, astronomía, política y lógica."},
+ {t:"Arquímedes",sub:"c. 287 – 212 a.C. · Siracusa, Sicilia",q:"Considerado el padre de la mecánica; desarrolló los principios fundamentales de la palanca y de la flotación.",
+  mas:["<b>Palanca:</b> «Dadme un punto de apoyo y moveré el mundo».","<b>Principio de Arquímedes:</b> todo cuerpo sumergido en un líquido recibe un empuje hacia arriba igual al peso del líquido que desaloja.","Inventó el <b>tornillo de Arquímedes</b> para subir agua."],
+  ej:"Gracias a su principio sabemos por qué flota un barco de acero: desaloja mucha agua.",
+  dato:"Según la leyenda, gritó «¡Eureka!» («¡Lo encontré!») al descubrir su principio en la bañera."},
+ {t:"Claudio Ptolomeo",sub:"c. 100 – 170 d.C. · Alejandría, Egipto",q:"Astrónomo, matemático y geógrafo; explicó el movimiento de los planetas con un sistema de epiciclos y deferentes.",
+  mas:["Su obra más importante es el <b>Almagesto</b>, un extenso tratado de astronomía.","Desarrolló el modelo <b>geocéntrico</b>: la Tierra en el centro y el Sol, la Luna y los planetas girando a su alrededor.","Para explicar que los planetas a veces parecen retroceder, usó <b>epiciclos</b>: círculos que giran sobre otros círculos (deferentes).","También estudió las propiedades de la luz en su obra <i>Óptica</i>."],
+  ej:"Su modelo se usó durante más de 1 400 años, hasta que Copérnico lo cuestionó.",
+  dato:"En el laboratorio verás que, vista desde la Tierra, Marte dibuja lazos parecidos a los epiciclos."},
+ {t:"Nicolás Copérnico",sub:"1473 – 1543 · Toruń, Polonia",q:"Propuso el modelo heliocéntrico: el Sol en el centro y la Tierra girando a su alrededor.",
+  mas:["Fue matemático y astrónomo del Renacimiento.","Explicó que la Tierra <b>gira sobre su propio eje</b> en 24 horas (rotación: el día y la noche) y <b>alrededor del Sol</b> en un año (traslación).","Publicó su teoría en <i>De revolutionibus orbium coelestium</i> en 1543, el mismo año de su muerte."],
+  ej:"Con su modelo, el «retroceso» de Marte se explica fácil: la Tierra lo rebasa en su órbita.",
+  dato:"A este cambio de ideas se le llama «revolución copernicana»."},
+ {t:"Galileo Galilei",sub:"1564 – 1642 · Pisa, Italia",q:"Matemático, astrónomo y físico; se le considera el padre del método experimental.",
+  mas:["Estudió la caída de los cuerpos: sin aire, todos llegan al suelo al mismo tiempo sin importar su masa.","Mejoró el <b>telescopio</b> (1609) y observó montañas en la Luna, las fases de Venus, manchas solares y cuatro lunas de Júpiter.","Sus observaciones apoyaron el modelo de Copérnico.","Estudió el péndulo y el movimiento de los proyectiles."],
+  ej:"Al ver lunas girando alrededor de Júpiter, demostró que no todo gira alrededor de la Tierra.",
+  dato:"Las 4 lunas que descubrió (Ío, Europa, Ganímedes y Calisto) se llaman «lunas galileanas»."},
+ {t:"Isaac Newton",sub:"1643 – 1727 · Woolsthorpe, Inglaterra",q:"Formuló las tres leyes del movimiento y la ley de la gravitación universal.",
+  mas:["Publicó sus leyes en 1687 en el libro <i>Principia</i>.","1.ª ley (inercia), 2.ª ley (F = m · a) y 3.ª ley (acción y reacción).","Explicó que la fuerza que hace caer una manzana es la misma que mantiene a la Luna en órbita."],
+  ej:"Las trayectorias de las naves espaciales se calculan con las leyes de Newton.",
+  dato:"Según el calendario que se usaba entonces en Inglaterra, nació en 1642, el mismo año en que murió Galileo."}
+ ],
+ facts:"Cada científico partió de las ideas de los anteriores: la ciencia es acumulativa.",
+ ex:[
+ {t:"El quinto elemento",q:"Propuso que el universo estaba compuesto por cuatro elementos (tierra, agua, aire y fuego), mientras que el cielo estaba formado por un quinto elemento: el éter.",o:["Aristóteles","Galileo","Copérnico","Demócrito"],c:0,s:["Pista 1: los cuatro elementos venían de Empédocles; la clave es el quinto, el éter.","Pista 2: fue alumno de Platón y maestro de Alejandro Magno.","Respuesta: <b>Aristóteles</b>."]},
+ {t:"Epiciclos",q:"Explicó el movimiento de los planetas a través de un sistema de epiciclos y deferentes.",o:["Ptolomeo","Newton","Tales","Arquímedes"],c:0,s:["Pista 1: los epiciclos son círculos sobre círculos que se usaban en el modelo geocéntrico.","Pista 2: vivió en Alejandría y escribió el Almagesto.","Respuesta: <b>Claudio Ptolomeo</b>."]},
+ {t:"El más pesado cae primero",q:"Afirmó que la velocidad en caída libre de un objeto era directamente proporcional a su peso: el más pesado caería más rápido.",o:["Galileo","Aristóteles","Copérnico","Newton"],c:1,s:["Cuidado: Galileo demostró que esto era falso, así que no fue él.","Pista 2: es el filósofo griego cuyas ideas se usaron casi 2 000 años.","Respuesta: <b>Aristóteles</b>."]},
+ {t:"El Sol en el centro",q:"Propuso el modelo heliocéntrico: la Tierra no es el centro del universo, sino un planeta más que orbita alrededor del Sol.",o:["Ptolomeo","Copérnico","Aristóteles","Tales"],c:1,s:["Pista 1: «helio» significa Sol.","Pista 2: fue un astrónomo polaco del Renacimiento.","Respuesta: <b>Nicolás Copérnico</b>."]},
+ {t:"El telescopio",q:"Optimizó el diseño del telescopio y lo convirtió en una herramienta de observaciones astronómicas.",o:["Arquímedes","Galileo","Demócrito","Ptolomeo"],c:1,s:["Pista 1: con él vio las lunas de Júpiter.","Pista 2: nació en Pisa en 1564.","Respuesta: <b>Galileo Galilei</b>."]},
+ {t:"Caída en el vacío",q:"Afirmó que, en ausencia del aire, todos los cuerpos llegan al suelo al mismo tiempo sin importar su masa.",o:["Aristóteles","Galileo","Ptolomeo","Tales"],c:1,s:["Pista 1: contradijo una idea de Aristóteles.","Pista 2: estudió la caída de los cuerpos y el péndulo.","Respuesta: <b>Galileo Galilei</b>. En 1971 un astronauta lo comprobó en la Luna con un martillo y una pluma."]},
+ {t:"Partículas indivisibles",q:"Propuso que todos los cuerpos están compuestos por partículas pequeñas e invisibles para el ser humano, a las que llamó átomos.",o:["Demócrito","Empédocles","Newton","Copérnico"],c:0,s:["Pista 1: «átomo» significa que no se puede dividir.","Pista 2: era de Abdera y su maestro fue Leucipo.","Respuesta: <b>Demócrito</b>."]},
+ {t:"¡Eureka!",q:"Considerado el padre de la mecánica, desarrolló los principios de la palanca y de la flotación de los objetos.",o:["Tales","Arquímedes","Aristóteles","Galileo"],c:1,s:["Pista 1: «Dadme un punto de apoyo y moveré el mundo».","Pista 2: vivió en Siracusa y, según la leyenda, gritó «¡Eureka!».","Respuesta: <b>Arquímedes</b>."]}
+ ],
+ quiz:[
+ {e:"🌍",q:"¿Qué modelo coloca a la Tierra en el centro del universo?",o:["Heliocéntrico","Geocéntrico","Atómico","Cuántico"],c:1,x:"«Geo» significa Tierra."},
+ {e:"☀️",q:"¿Quién propuso el modelo heliocéntrico?",o:["Ptolomeo","Aristóteles","Copérnico","Tales"],c:2,x:"Copérnico lo publicó en 1543."},
+ {e:"🔭",q:"¿Qué observó Galileo con su telescopio?",o:["Las lunas de Júpiter","Los átomos","Las ondas de radio","Los rayos X"],c:0,x:"Vio cuatro lunas girando alrededor de Júpiter."},
+ {e:"🛁",q:"¿Quién gritó «¡Eureka!»?",o:["Arquímedes","Demócrito","Newton","Empédocles"],c:0,x:"Al descubrir el principio de flotación."},
+ {e:"⚛️",q:"La palabra «átomo» significa…",o:["Pequeño","Que no se puede dividir","Energía","Invisible"],c:1,x:"Así lo llamó Demócrito."},
+ {e:"📜",q:"¿Cómo se llama la obra principal de Ptolomeo?",o:["Principia","Almagesto","Física","De revolutionibus"],c:1,x:"El Almagesto es un tratado de astronomía."},
+ {e:"🪶",q:"Sin aire, un martillo y una pluma caen…",o:["Primero el martillo","Primero la pluma","Al mismo tiempo","No caen"],c:2,x:"Lo afirmó Galileo y se comprobó en la Luna."},
+ {e:"🏛️",q:"¿De quién fue maestro Aristóteles?",o:["Alejandro Magno","Galileo","Platón","Julio César"],c:0,x:"Platón fue su maestro; Alejandro Magno, su alumno."}
+ ],
+ games:[{type:"order",title:"Línea del tiempo",sub:"Toca a los personajes del más antiguo al más reciente.",items:[["Tales de Mileto","c. 624 a.C."],["Empédocles","c. 495 a.C."],["Demócrito","c. 460 a.C."],["Aristóteles","384 a.C."],["Arquímedes","c. 287 a.C."],["Claudio Ptolomeo","c. 100 d.C."],["Nicolás Copérnico","1473"],["Galileo Galilei","1564"],["Isaac Newton","1643"]]}]
+},
+{id:"ondas",ic:"λ",short:"Movimiento ondulatorio",title:"Movimiento ondulatorio",tc:"#0582a8",
+ intro:"Qué es una onda, sus tipos y sus elementos, la fórmula v = λ · f, y los fenómenos de reflexión, refracción, difracción e interferencia.",
+ parts:[
+ {t:"¿Qué es una onda?",sub:"Energía en movimiento",q:"Una onda es una perturbación o movimiento que se propaga de un lugar a otro transportando energía, sin transportar materia de manera permanente.",
+  mas:["Las partículas del medio solo vibran alrededor de su lugar; lo que viaja es la energía.","Las ondas pueden propagarse a través de un medio (aire, agua, una cuerda) o incluso por el vacío.","Ejemplos: las olas, el sonido, la luz, las ondas de radio y los sismos."],
+  ej:"Si lanzas una piedra a un estanque, una hoja que flota sube y baja, pero no viaja con la ola.",
+  dato:"Las ondas sísmicas de un terremoto grande pueden atravesar todo el planeta."},
+ {t:"Mecánicas y electromagnéticas",sub:"Según el medio de propagación",q:"Las mecánicas necesitan un medio material para propagarse; las electromagnéticas pueden viajar por el vacío.",
+  mas:["<b>Mecánicas:</b> necesitan aire, agua o un sólido. Ejemplos: las ondas de una cuerda, las del agua y el sonido.","<b>Electromagnéticas:</b> no necesitan un medio material. Ejemplos: la luz, las ondas de radio, las microondas y los rayos X.","Están formadas por un campo eléctrico y uno magnético que vibran perpendiculares entre sí."],
+  ej:"La luz del Sol nos llega atravesando el vacío del espacio; el sonido de una explosión solar, no.",
+  dato:"Todas las ondas electromagnéticas viajan en el vacío a unos 300 000 km por segundo."},
+ {t:"Transversales y longitudinales",sub:"Según la dirección de oscilación",q:"En las transversales las partículas oscilan perpendiculares a la dirección en que se propaga la onda; en las longitudinales, en la misma dirección.",
+  mas:["<b>Transversales:</b> por ejemplo, las ondas de una cuerda cuando se mueve hacia arriba y hacia abajo. La luz también es transversal.","<b>Longitudinales:</b> las partículas se comprimen y se separan en la misma dirección en que avanza la onda. Ejemplo: las ondas sonoras en el aire.","Con un resorte puedes hacer las dos: sacudiéndolo de lado o empujándolo hacia adelante."],
+  ej:"La «ola» en un estadio es transversal: la gente sube y baja, pero la ola avanza de lado.",
+  dato:"Los sismos producen ondas P (longitudinales y más rápidas) y ondas S (transversales)."},
+ {t:"Elementos de una onda",sub:"Cresta, valle, nodo…",q:"Las partes de una onda permiten medirla y compararla.",
+  mas:["<b>Cresta:</b> la parte más elevada de la onda.","<b>Valle:</b> el punto más bajo de la onda.","<b>Línea de equilibrio:</b> la posición de reposo, a la mitad.","<b>Nodo:</b> el punto donde la onda cruza la línea de equilibrio.","<b>Elongación:</b> la distancia de cualquier punto de la onda a la línea de equilibrio.","<b>Amplitud:</b> la máxima elongación: de la línea de equilibrio hasta la cresta o el valle.","<b>Longitud de onda (λ):</b> la distancia entre dos crestas o dos valles sucesivos.","<b>Ciclo:</b> una oscilación completa."],
+  ej:"En el laboratorio puedes tocar cada parte para verla marcada sobre una onda en movimiento.",
+  dato:"λ es la letra griega lambda."},
+ {t:"Frecuencia y periodo",sub:"T = 1 ÷ f",q:"La frecuencia es el número de ciclos u oscilaciones completas que ocurren en un segundo; el periodo, el tiempo que tarda una onda en completar un ciclo.",
+  mas:["<b>Frecuencia (f):</b> se mide en <b>hertz (Hz)</b>: 1 Hz = 1 ciclo por segundo.","<b>Periodo (T):</b> se mide en <b>segundos</b>.","Son inversos: la frecuencia es la inversa del periodo. Si una sube, el otro baja."],
+  f:"T = 1 ÷ f · f = 1 ÷ T",fs:"f en Hz (ciclos/s) · T en s",
+  ej:"Una onda de 50 Hz tiene un periodo de 1 ÷ 50 = 0.02 s.",
+  dato:"La corriente eléctrica de tu casa cambia de sentido 60 veces por segundo: 60 Hz."},
+ {t:"Velocidad de una onda",sub:"v = λ · f",q:"La velocidad de una onda es igual a su longitud de onda por su frecuencia.",
+  mas:["Fórmula principal: <b>v = λ · f</b>.","Despeje 1: <b>λ = v ÷ f</b>. Despeje 2: <b>f = v ÷ λ</b>.","Si conoces el periodo: <b>v = λ ÷ T</b>.","La velocidad depende del <b>medio</b> por el cual viaja la onda."],
+  f:"v = λ · f",fs:"v en m/s · λ en m · f en Hz",
+  ej:"Una onda con λ = 12 m y f = 20 Hz viaja a v = 12 × 20 = 240 m/s.",
+  dato:"m × Hz = m × (1/s) = m/s. Por eso el resultado sale en metros sobre segundo."},
+ {t:"Reflexión",sub:"La onda rebota",q:"Es el cambio en la dirección de una onda cuando choca con un medio que impide su propagación.",
+  mas:["La onda regresa al mismo medio por donde venía.","El ángulo con que llega es igual al ángulo con que rebota.","El <b>eco</b> es la reflexión del sonido."],
+  ej:"Los murciélagos emiten sonidos y escuchan su reflexión para volar sin chocar contra objetos, ya que su visión es casi nula.",
+  dato:"Los espejos reflejan la luz; el sonar de un barco refleja sonido para medir la profundidad del mar."},
+ {t:"Refracción y difracción",sub:"Se desvía o rodea",q:"Refracción: cambio en la velocidad de una onda al pasar de un medio a otro. Difracción: propiedad de las ondas de rodear un obstáculo cuando se interrumpe su propagación.",
+  mas:["<b>Refracción:</b> al cambiar de velocidad, la onda cambia de dirección. Por eso un lápiz dentro de un vaso con agua parece «quebrado».","<b>Difracción:</b> la onda se abre al pasar por una rendija o rodea un obstáculo.","La difracción se nota más cuando el obstáculo tiene un tamaño parecido a la longitud de onda."],
+  ej:"Escuchas a alguien que habla en otro cuarto porque el sonido se difracta al pasar por la puerta.",
+  dato:"El arcoíris se forma por la refracción de la luz del Sol en las gotas de lluvia."},
+ {t:"Interferencia",sub:"Constructiva y destructiva",q:"Cuando dos ondas que se propagan en un mismo medio se encuentran, se produce el fenómeno de interferencia.",
+  mas:["<b>Constructiva:</b> las ondas están en la misma fase (cresta con cresta); el resultado es una onda cuya amplitud es la suma de las dos.","<b>Destructiva:</b> la cresta de una coincide con el valle de la otra (contrafase) y se cancelan.","Después de cruzarse, cada onda sigue su camino sin cambiar."],
+  ej:"Los audífonos con cancelación de ruido producen una onda en contrafase que «borra» el ruido.",
+  dato:"Los colores de una burbuja de jabón se deben a la interferencia de la luz."}
+ ],
+ facts:"Una onda transporta energía, no materia. Su velocidad es v = λ · f.",
+ ex:[
+ {t:"Velocidad de una onda",q:"Determina la velocidad de una onda cuya longitud es de 12 m y su frecuencia es de 20 Hz.",s:["Datos: λ = 12 m, f = 20 Hz, v = ?","Fórmula: v = λ · f","Sustitución: v = (12 m)(20 Hz)","Resultado: v = 240 m/s (no «seg/m»: metros entre segundo)"],a:240,u:"m/s"},
+ {t:"Otra velocidad",q:"¿Cuál será la velocidad de un movimiento ondulatorio cuya longitud de onda es de 4 m y su frecuencia es de 15 Hz?",s:["Datos: λ = 4 m, f = 15 Hz, v = ?","Fórmula: v = λ · f","Sustitución: v = (4 m)(15 Hz)","Resultado: v = 60 m/s"],a:60,u:"m/s"},
+ {t:"Longitud de onda",q:"Si la velocidad del sonido en el aire es de 340 m/s, ¿cuál será la longitud de onda de un sonido cuya frecuencia es de 680 Hz?",s:["Datos: v = 340 m/s, f = 680 Hz, λ = ?","Despeje: λ = v ÷ f","Sustitución: λ = 340 m/s ÷ 680 Hz","Resultado: λ = 0.5 m"],a:.5,u:"m"},
+ {t:"El grillo",q:"Un grillo produce un sonido cuya longitud de onda es de 0.05 m. Calcula su frecuencia si la velocidad del sonido es de 340 m/s.",s:["Datos: v = 340 m/s, λ = 0.05 m, f = ?","Despeje: f = v ÷ λ","Sustitución: f = 340 m/s ÷ 0.05 m","Resultado: f = 6 800 Hz (la frecuencia se mide en hertz, no en segundos)"],a:6800,u:"Hz"},
+ {t:"La lancha",q:"Una lancha sube y baja por el paso de las olas cada 3.2 s, y entre cresta y cresta hay 24.5 m. ¿Con qué velocidad se mueven las olas?",s:["Ojo: 3.2 s es el tiempo de un ciclo, es decir, el periodo: T = 3.2 s.","La distancia entre crestas es la longitud de onda: λ = 24.5 m.","Fórmula: v = λ ÷ T (o calcula f = 1 ÷ T = 0.3125 Hz y usa v = λ · f)","Sustitución: v = 24.5 m ÷ 3.2 s","Resultado: v ≈ 7.66 m/s"],a:7.66,u:"m/s"},
+ {t:"El periodo",q:"Una onda tiene una frecuencia de 50 Hz. ¿Cuál es su periodo?",s:["Datos: f = 50 Hz, T = ?","Fórmula: T = 1 ÷ f","Sustitución: T = 1 ÷ 50","Resultado: T = 0.02 s"],a:.02,u:"s"}
+ ],
+ quiz:[
+ {e:"🌊",q:"Una onda transporta…",o:["Materia","Energía","Agua","Aire"],c:1,x:"Transporta energía sin transportar materia."},
+ {e:"💡",q:"¿Cuál de estas ondas puede viajar por el vacío?",o:["El sonido","Las olas","La luz","La de una cuerda"],c:2,x:"La luz es una onda electromagnética."},
+ {e:"〰️",q:"El punto más alto de una onda es la…",o:["Cresta","Valle","Nodo","Amplitud"],c:0,x:"El más bajo es el valle."},
+ {e:"📏",q:"La distancia entre dos crestas sucesivas es la…",o:["Amplitud","Frecuencia","Longitud de onda","Elongación"],c:2,x:"Se representa con λ."},
+ {e:"⏱️",q:"¿En qué unidad se mide la frecuencia?",o:["Metros","Segundos","Hertz","Newtons"],c:2,x:"1 Hz = 1 ciclo por segundo."},
+ {e:"🧮",q:"Si λ = 2 m y f = 5 Hz, la velocidad es…",o:["7 m/s","10 m/s","2.5 m/s","3 m/s"],c:1,x:"v = λ · f = 2 × 5 = 10 m/s."},
+ {e:"🦇",q:"Los murciélagos se orientan gracias a la…",o:["Refracción","Reflexión del sonido","Difracción de la luz","Interferencia"],c:1,x:"Escuchan el eco de sus propios sonidos."},
+ {e:"🎧",q:"Cresta con valle del mismo tamaño producen interferencia…",o:["Constructiva","Destructiva","Longitudinal","Transversal"],c:1,x:"Las ondas en contrafase se cancelan."}
+ ],
+ games:[
+ {type:"words",title:"Crucigrama de ondas",sub:"Lee la pista y escribe la palabra.",words:[["Desplazamiento máximo desde la línea de equilibrio hasta la cresta o el valle","AMPLITUD"],["Perturbación que se propaga en la materia transportando energía","ONDA"],["Propiedad de la onda para rodear un obstáculo","DIFRACCION"],["Ondas en que las partículas vibran perpendiculares a la dirección de propagación","TRANSVERSALES"],["Desplazamiento entre la línea de equilibrio y la posición de un punto en un instante","ELONGACION"],["La parte más elevada de una onda","CRESTA"],["Tiempo que tarda una onda en completar un ciclo","PERIODO"],["Ondas en que las partículas vibran en la misma dirección de propagación","LONGITUDINALES"],["La parte más baja de una onda","VALLE"],["Número de ondas que pasan por un punto en la unidad de tiempo","FRECUENCIA"],["Cambio en la velocidad de una onda al pasar de un medio a otro","REFRACCION"]]},
+ {type:"mem",title:"Relaciona los términos",pairs:[["Cresta","Punto más alto"],["Valle","Punto más bajo"],["Nodo","Cruza la línea de equilibrio"],["Amplitud","Elongación máxima"],["Longitud de onda","Distancia entre dos crestas"],["Frecuencia","Ciclos por segundo (Hz)"],["Periodo","Tiempo de un ciclo"],["Onda electromagnética","Viaja en el vacío"]]}
+ ]
+},
+{id:"sonido",ic:"dB",short:"El sonido",title:"El sonido y la acústica",tc:"#5b4bb7",
+ intro:"Qué es el sonido, cómo viaja en el aire, el agua y el acero, y sus cualidades: intensidad, tono y timbre. Escucha y compara sonidos en el laboratorio.",
+ parts:[
+ {t:"Acústica",sub:"La rama del sonido",q:"Es la rama de la Física que estudia el sonido.",
+  mas:["Estudia cómo se produce, cómo se propaga y cómo se percibe el sonido.","Se aplica en el diseño de auditorios, instrumentos musicales, bocinas y aparatos para sordera.","Los ingenieros acústicos cuidan que en un teatro se escuche bien desde cualquier asiento."],
+  ej:"Los paneles de espuma en un estudio de grabación absorben el sonido para evitar el eco.",
+  dato:"«Acústica» viene del griego akouein, que significa escuchar."},
+ {t:"¿Qué es el sonido?",sub:"Una vibración que viaja",q:"Es un fenómeno producido por la vibración de un movimiento ondulatorio, que se percibe por el oído.",
+  mas:["Es una onda <b>mecánica</b> y <b>longitudinal</b>: el aire se comprime y se separa.","Se transmite en cualquier medio: sólido, líquido o gaseoso, <b>pero no en el vacío</b>.","Necesita tres cosas: una fuente que vibra, un medio y un receptor (el oído)."],
+  ej:"Si tocas tu garganta mientras hablas, sientes la vibración de tus cuerdas vocales.",
+  dato:"En el espacio no hay sonido: las explosiones de las películas serían silenciosas."},
+ {t:"Velocidad del sonido",sub:"Depende del medio",q:"La velocidad con que se propaga el sonido depende del medio y de las condiciones en que se encuentre.",
+  mas:["<b>Aire:</b> v ≈ 340 m/s","<b>Agua:</b> v ≈ 1 435 m/s, más de 4 veces más rápido.","<b>Acero:</b> v ≈ 5 000 m/s","Viaja más rápido en los sólidos porque sus partículas están más juntas. En el aire caliente va un poco más rápido."],
+  f:"d = v · t",fs:"con v ≈ 340 m/s en el aire",
+  ej:"Ves un rayo y cuentas 3 s hasta oír el trueno: la tormenta está a 340 × 3 = 1 020 m.",
+  dato:"Un avión que supera los 340 m/s rompe la «barrera del sonido» y produce un estruendo."},
+ {t:"Intensidad o volumen",sub:"Fuerte o débil",q:"Permite captar un sonido como fuerte o débil. Su unidad de medida es el decibel (dB).",
+  mas:["Depende de la <b>amplitud</b> de la onda: más amplitud, sonido más fuerte.","Un susurro tiene unos 30 dB; una conversación, unos 60 dB; un concierto, más de 100 dB.","Escuchar más de 85 dB durante mucho tiempo puede dañar el oído."],
+  ej:"Subir el volumen del celular aumenta la amplitud de la onda que sale de la bocina.",
+  dato:"Cada 10 dB más, el sonido es 10 veces más intenso."},
+ {t:"Tono",sub:"Grave o agudo",q:"Cualidad que permite asignarle al sonido un lugar en la escala musical y distinguir entre tonos graves y agudos.",
+  mas:["Depende de la <b>frecuencia</b>: frecuencia baja → sonido grave; frecuencia alta → sonido agudo.","Un tambor grande es grave; un silbato es agudo.","La nota La con que se afinan los instrumentos vibra a 440 Hz."],
+  ej:"La voz de un niño suele ser más aguda que la de un adulto.",
+  dato:"Las cuerdas más gruesas de una guitarra vibran más lento y suenan más graves."},
+ {t:"Timbre",sub:"La «huella» del sonido",q:"Cualidad que permite distinguir los sonidos producidos por diferentes instrumentos o personas, aun cuando posean el mismo volumen o tono.",
+  mas:["Depende de la <b>forma</b> de la onda.","Una flauta y un violín pueden tocar la misma nota y aun así los distingues.","Reconoces a tus amigos por teléfono gracias al timbre de su voz."],
+  ej:"En el laboratorio puedes escuchar la misma nota con diferentes formas de onda.",
+  dato:"Los asistentes de voz reconocen a su dueño analizando el timbre."},
+ {t:"Lo que podemos oír",sub:"20 Hz a 20 000 Hz",q:"El oído humano es capaz de percibir frecuencias que están entre 20 Hz y 20 000 Hz.",
+  mas:["Debajo de 20 Hz están los <b>infrasonidos</b>: los producen los sismos y los usan los elefantes para comunicarse.","Arriba de 20 000 Hz están los <b>ultrasonidos</b>: los oyen perros y murciélagos, y se usan en los ultrasonidos médicos.","Con la edad se pierde la capacidad de oír los sonidos más agudos."],
+  ej:"El ultrasonido de un hospital permite ver a un bebé antes de nacer.",
+  dato:"Un silbato para perros produce ultrasonido: tu perro lo oye y tú no."}
+ ],
+ facts:"El sonido es una onda mecánica: necesita un medio y no viaja en el vacío.",
+ ex:[
+ {t:"Rayo y trueno",q:"Ves un rayo y escuchas el trueno 3 s después. ¿A qué distancia cayó? (v = 340 m/s)",s:["Datos: v = 340 m/s, t = 3 s, d = ?","La luz llega casi al instante; el sonido tarda 3 s.","Despeje: d = v · t","Sustitución: d = (340 m/s)(3 s)","Resultado: d = 1 020 m"],a:1020,u:"m"},
+ {t:"El eco",q:"Gritas frente a una pared y escuchas el eco 2 s después. ¿A qué distancia está la pared? (v = 340 m/s)",s:["El sonido va hasta la pared y regresa: recorre el doble de la distancia.","Distancia total: d = v · t = 340 × 2 = 680 m.","La pared está a la mitad: 680 ÷ 2","Resultado: 340 m"],a:340,u:"m"},
+ {t:"El sonar",q:"Un barco envía un sonido al fondo del mar (v = 1 435 m/s) y su eco regresa en 4 s. ¿Qué profundidad tiene el mar?",s:["El sonido baja y sube: el tiempo de ida es 4 ÷ 2 = 2 s.","Despeje: d = v · t","Sustitución: d = (1 435 m/s)(2 s)","Resultado: 2 870 m de profundidad"],a:2870,u:"m"},
+ {t:"El riel de acero",q:"Golpeas un riel de acero de 1 000 m de largo. ¿Cuánto tarda el sonido en llegar al otro extremo? (v = 5 000 m/s)",s:["Datos: d = 1 000 m, v = 5 000 m/s, t = ?","Despeje: t = d ÷ v","Sustitución: t = 1 000 m ÷ 5 000 m/s","Resultado: t = 0.2 s (por el aire tardaría casi 3 s)"],a:.2,u:"s"},
+ {t:"El sonido más grave",q:"¿Cuál es la longitud de onda del sonido más grave que podemos oír (20 Hz) en el aire? (v = 340 m/s)",s:["Datos: v = 340 m/s, f = 20 Hz, λ = ?","Despeje: λ = v ÷ f","Sustitución: λ = 340 ÷ 20","Resultado: λ = 17 m: ¡más larga que un salón!"],a:17,u:"m"},
+ {t:"El sonido más agudo",q:"Un sonido en el aire tiene una longitud de onda de 0.017 m. ¿Cuál es su frecuencia? (v = 340 m/s)",s:["Datos: v = 340 m/s, λ = 0.017 m, f = ?","Despeje: f = v ÷ λ","Sustitución: f = 340 ÷ 0.017","Resultado: f = 20 000 Hz: el límite de lo que podemos oír"],a:20000,u:"Hz"}
+ ],
+ quiz:[
+ {e:"🚀",q:"¿Por qué no hay sonido en el espacio?",o:["Hace mucho frío","No hay un medio material que vibre","Hay demasiada luz","Los astronautas no oyen"],c:1,x:"El sonido es una onda mecánica: necesita un medio."},
+ {e:"🔊",q:"La intensidad o volumen de un sonido se mide en…",o:["Hertz","Decibeles","Metros","Watts"],c:1,x:"La unidad es el decibel (dB)."},
+ {e:"🎻",q:"¿Qué cualidad distingue una flauta de un violín que tocan la misma nota?",o:["Intensidad","Tono","Timbre","Velocidad"],c:2,x:"El timbre depende de la forma de la onda."},
+ {e:"🥁",q:"Un sonido de frecuencia baja es…",o:["Agudo","Grave","Fuerte","Débil"],c:1,x:"Frecuencia baja = grave."},
+ {e:"🐬",q:"¿En qué medio viaja más rápido el sonido?",o:["Aire","Agua","Acero","Vacío"],c:2,x:"En el acero, unos 5 000 m/s."},
+ {e:"👂",q:"El oído humano percibe frecuencias de…",o:["2 a 200 Hz","20 a 20 000 Hz","200 a 2 000 000 Hz","0 a 100 Hz"],c:1,x:"De 20 Hz a 20 000 Hz."},
+ {e:"🐕",q:"Los sonidos de más de 20 000 Hz se llaman…",o:["Infrasonidos","Ultrasonidos","Ecos","Decibeles"],c:1,x:"Los perros y murciélagos los oyen."},
+ {e:"⚡",q:"Ves un rayo y oyes el trueno 2 s después. La tormenta está a…",o:["170 m","340 m","680 m","2 km"],c:2,x:"d = 340 × 2 = 680 m."}
+ ],
+ games:[{type:"tones",title:"¿Grave o agudo?"}]
+},
+{id:"fuerzas",ic:"F",short:"Las fuerzas",title:"La descripción de las fuerzas en el entorno",tc:"#a0222e",
+ intro:"Las fuerzas como interacción entre objetos: de contacto y a distancia, su representación con vectores y la fuerza resultante de fuerzas colineales, paralelas y concurrentes, con los métodos del paralelogramo y del polígono.",
+ parts:[
+ {t:"¿Qué es una fuerza?",sub:"Interacción entre dos objetos",q:"Es la interacción entre dos objetos que puede cambiar su movimiento o deformarlos.",
+  mas:["Un cuerpo u objeto se mueve porque se le aplica una fuerza sobre él, como empujarlo o jalarlo.","Una fuerza puede iniciar un movimiento, detenerlo, cambiar su dirección o deformar un cuerpo.","Se mide en <b>newtons (N)</b> con un <b>dinamómetro</b>."],
+  ej:"Empleas fuerza al empujar una puerta, levantar una mochila, jalar una silla, patear una pelota o abrir un cajón.",
+  dato:"Si un cuerpo se está moviendo, se puede detener aplicando una fuerza en sentido contrario a su movimiento."},
+ {t:"Fuerzas de contacto",sub:"Mecánicas",q:"Actúan cuando los cuerpos se tocan.",
+  mas:["<b>Fricción:</b> se opone al movimiento entre dos superficies; por eso frenan las llantas.","<b>Normal:</b> la que ejerce una superficie hacia arriba al sostener algo.","<b>Tensión:</b> la de una cuerda tirante.","<b>Empujar y jalar</b> con las manos."],
+  ej:"Al patear un balón tu pie lo toca: es una fuerza de contacto.",
+  dato:"Sin fricción no podrías caminar: tus pies resbalarían como en el hielo."},
+ {t:"Fuerzas a distancia",sub:"Magnéticas, eléctricas y gravitacionales",q:"Actúan sin que los cuerpos se toquen.",
+  mas:["<b>Gravitacional:</b> toda masa atrae a otra masa; la Tierra nos atrae hacia su centro.","<b>Magnética:</b> los imanes atraen el hierro; polos iguales se repelen y polos opuestos se atraen.","<b>Electrostática:</b> las cargas eléctricas se atraen o se repelen."],
+  ej:"Un globo frotado en tu cabello levanta pedacitos de papel sin tocarlos.",
+  dato:"La gravedad del Sol mantiene a la Tierra en su órbita, a 150 millones de kilómetros."},
+ {t:"Representación con vectores",sub:"Flechas con significado",q:"Una fuerza se representa con un vector: una flecha con magnitud, dirección, sentido y punto de aplicación.",
+  mas:["<b>Magnitud:</b> el tamaño de la fuerza; se dibuja con una escala, por ejemplo 1 cm = 10 N.","<b>Dirección:</b> la línea sobre la que actúa (horizontal, vertical, a 30°…).","<b>Sentido:</b> hacia dónde apunta la flecha.","<b>Punto de aplicación:</b> el lugar donde se aplica la fuerza."],
+  ej:"«50 N en dirección horizontal hacia la derecha» describe por completo una fuerza.",
+  dato:"Si la escala es 1 cuadro = 10 N, una fuerza de 40 N se dibuja de 4 cuadros."},
+ {t:"Fuerza resultante",sub:"Una sola que reemplaza a todas",q:"Es la fuerza única que produce el mismo efecto que todas las fuerzas de un sistema juntas.",
+  mas:["Un <b>sistema de fuerzas</b> es el conjunto de fuerzas que actúan sobre un cuerpo.","Si la resultante es cero, el cuerpo está en <b>equilibrio</b>.","Para encontrarla, las fuerzas se suman según su tipo: colineales, paralelas o concurrentes."],
+  ej:"Si dos personas empujan un auto, la resultante es la suma de sus fuerzas.",
+  dato:"En el tira y afloja gana el equipo hacia donde apunta la fuerza resultante."},
+ {t:"Fuerzas colineales",sub:"Sobre la misma línea",q:"Son fuerzas que actúan sobre la misma línea de acción.",
+  mas:["<b>Mismo sentido:</b> se suman. R = F₁ + F₂.","<b>Sentido contrario:</b> se restan. R = F₁ − F₂, en el sentido de la mayor.","Si son iguales y de sentido contrario, R = 0: hay equilibrio."],
+  f:"R = F₁ + F₂ · R = F₁ − F₂",fs:"mismo sentido · sentido contrario",
+  ej:"120 N a la derecha y 90 N a la izquierda: R = 120 − 90 = 30 N a la derecha.",
+  dato:"Pruébalo en el laboratorio con el tira y afloja."},
+ {t:"Fuerzas paralelas",sub:"Líneas de acción paralelas",q:"Son fuerzas cuyas líneas de acción son paralelas entre sí.",
+  mas:["Si tienen el mismo sentido, la resultante es la suma y queda entre ellas, más cerca de la mayor.","Si tienen sentido contrario, se restan.","Ejemplo clásico: dos personas cargando una tabla por sus extremos."],
+  ej:"Dos alumnos empujan una mesa por sus extremos con 50 N y 70 N en el mismo sentido: R = 120 N.",
+  dato:"El sube y baja funciona con fuerzas paralelas: el más pesado debe sentarse más cerca del centro."},
+ {t:"Fuerzas concurrentes",sub:"Mismo punto, distintas direcciones",q:"Son fuerzas que actúan sobre un mismo punto con diferentes direcciones.",
+  mas:["No se suman como números: hay que sumar los vectores.","Si forman un ángulo recto (90°), la resultante se calcula con el teorema de Pitágoras.","Para cualquier ángulo se usan los métodos gráficos del paralelogramo o del polígono."],
+  f:"R = √(F₁² + F₂²)",fs:"solo cuando las fuerzas forman 90°",
+  ej:"30 N al este y 40 N al norte: R = √(900 + 1 600) = √2 500 = 50 N.",
+  dato:"Un papalote está sostenido por fuerzas concurrentes: el hilo, el viento y la gravedad."},
+ {t:"Paralelogramo y polígono",sub:"Métodos gráficos",q:"Son los métodos clásicos para sumar vectores y encontrar la fuerza resultante de un sistema de fuerzas.",
+  mas:["<b>Paralelogramo</b> (2 fuerzas): desde la punta de cada vector se traza una línea paralela al otro; la diagonal que sale del origen es la resultante.","<b>Polígono</b> (2 o más fuerzas): cada vector se coloca a continuación del anterior, con su cola en la punta del otro; la resultante va del origen a la punta del último.","Se mide la resultante con regla y se convierte con la escala; su ángulo, con transportador."],
+  ej:"En el laboratorio puedes arrastrar dos fuerzas y ver los dos métodos.",
+  dato:"Los dos métodos dan la misma resultante; solo cambia la forma de dibujarla."}
+ ],
+ facts:"Para describir una fuerza no basta el número: necesita dirección y sentido. La resultante reemplaza a todas las fuerzas del sistema.",
+ ex:[
+ {t:"Empujando un auto",q:"Dos personas empujan un auto en el mismo sentido con 300 N y 250 N. ¿Cuál es la fuerza resultante?",s:["Son fuerzas colineales en el mismo sentido: se suman.","Fórmula: R = F₁ + F₂","Sustitución: R = 300 N + 250 N","Resultado: R = 550 N en el sentido del empuje"],a:550,u:"N"},
+ {t:"Tira y afloja",q:"En un tira y afloja, un equipo jala con 120 N hacia la derecha y el otro con 90 N hacia la izquierda. ¿Cuál es la resultante?",s:["Son colineales en sentido contrario: se restan.","Fórmula: R = F₁ − F₂","Sustitución: R = 120 N − 90 N","Resultado: R = 30 N hacia la derecha. Gana el equipo de la derecha."],a:30,u:"N"},
+ {t:"Tres fuerzas",q:"Sobre una caja actúan 20 N y 35 N hacia la derecha, y 40 N hacia la izquierda. ¿Cuál es la resultante?",s:["Suma las fuerzas hacia la derecha: 20 + 35 = 55 N.","Fuerzas hacia la izquierda: 40 N.","Resta: R = 55 N − 40 N","Resultado: R = 15 N hacia la derecha"],a:15,u:"N"},
+ {t:"Fuerzas paralelas",q:"Dos alumnos empujan una mesa por sus extremos, en el mismo sentido, con 50 N y 70 N. ¿Cuál es la resultante?",s:["Son fuerzas paralelas del mismo sentido: se suman.","Fórmula: R = F₁ + F₂","Sustitución: R = 50 N + 70 N","Resultado: R = 120 N, más cerca del alumno que empuja con 70 N"],a:120,u:"N"},
+ {t:"Fuerzas a 90°",q:"Sobre un punto actúan 30 N hacia el este y 40 N hacia el norte. ¿Cuál es la magnitud de la resultante?",s:["Forman 90°: el paralelogramo es un rectángulo y su diagonal se calcula con Pitágoras.","Fórmula: R = √(F₁² + F₂²)","Sustitución: R = √(30² + 40²) = √(900 + 1 600)","R = √2 500","Resultado: R = 50 N hacia el noreste"],a:50,u:"N"},
+ {t:"Otra a 90°",q:"Dos perros jalan un trineo desde el mismo punto: uno con 60 N hacia el este y otro con 80 N hacia el norte. ¿Cuál es la resultante?",s:["Son fuerzas concurrentes a 90°.","Fórmula: R = √(F₁² + F₂²)","Sustitución: R = √(60² + 80²) = √(3 600 + 6 400) = √10 000","Resultado: R = 100 N"],a:100,u:"N"}
+ ],
+ quiz:[
+ {e:"🧲",q:"¿Cuál es una fuerza a distancia?",o:["Fricción","Magnética","Empujar","Tensión"],c:1,x:"Los imanes actúan sin tocar."},
+ {e:"🚪",q:"Empujar una puerta es una fuerza…",o:["A distancia","De contacto","Magnética","Gravitacional"],c:1,x:"Tu mano toca la puerta."},
+ {e:"➡️",q:"¿Qué elementos tiene un vector?",o:["Solo un número","Magnitud, dirección y sentido","Solo un color","Masa y volumen"],c:1,x:"También tiene un punto de aplicación."},
+ {e:"🪢",q:"Tira y afloja: 100 N a la izquierda y 100 N a la derecha. ¿Qué pasa?",o:["Gana la izquierda","Gana la derecha","Equilibrio: R = 0","R = 200 N"],c:2,x:"Fuerzas iguales y contrarias se cancelan."},
+ {e:"🚗",q:"Dos fuerzas de 40 N en el mismo sentido dan una resultante de…",o:["0 N","40 N","80 N","1 600 N"],c:2,x:"Colineales del mismo sentido se suman."},
+ {e:"📐",q:"Fuerzas de 6 N y 8 N que forman 90° dan una resultante de…",o:["14 N","2 N","10 N","48 N"],c:2,x:"√(36 + 64) = √100 = 10 N."},
+ {e:"🛑",q:"Para detener un cuerpo en movimiento se aplica una fuerza…",o:["En el mismo sentido","En sentido contrario","Hacia arriba","No se necesita fuerza"],c:1,x:"La fuerza contraria lo frena."},
+ {e:"🧭",q:"¿Qué método coloca cada vector a continuación del otro, cola en la punta?",o:["Paralelogramo","Polígono","Regla de tres","Despeje"],c:1,x:"El método del polígono."}
+ ],
+ games:[{type:"sort",title:"¿De contacto o a distancia?",sub:"Clasifica cada fuerza.",cats:["De contacto","A distancia"],items:[["Patear una pelota",0],["Un imán atrae un clip",1],["Empujar una puerta",0],["La Tierra atrae una manzana",1],["Frenar una bicicleta (fricción)",0],["Un globo frotado levanta papelitos",1],["Jalar una silla",0],["La Luna provoca las mareas",1],["Levantar una mochila",0],["Dos imanes se repelen",1]]}]
+}];
+T.push(...NEW);
+const ORDER=["sociedad","metodo","conceptos","unidades","conversiones","movimiento","personajes","ondas","sonido","fuerzas"];
+T.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+T.find(t=>t.id==="metodo").games=[{type:"order",title:"Ordena los pasos",sub:"Toca los pasos del método científico en el orden correcto.",items:["Observación","Planteamiento del problema","Hipótesis","Experimentación","Análisis de resultados","Conclusión"].map(s=>[s])}];
+T.find(t=>t.id==="metodo").parts.push({t:"Origen del método",sub:"Siglo XVII",q:"El método científico es una forma de investigar que aparece en el siglo XVII.",
+ mas:["Se trata de una iniciativa que tiene como visionario al astrónomo italiano <b>Galileo Galilei</b>.","Galileo es considerado el padre de la ciencia gracias a sus observaciones astronómicas y a las mejoras que hizo al telescopio.","El método científico es el conjunto de pasos ordenados y sistematizados que conducen con mayor certeza a la elaboración de la ciencia."],
+ ej:"Pregunta de investigación: «¿Qué hace que las plantas crezcan?». A partir de ella se plantea una hipótesis y se experimenta.",
+ dato:"Antes de Galileo, muchas ideas se aceptaban solo porque las había dicho una autoridad, como Aristóteles."});
+
+/* ================= ILUSTRACIONES ================= */
+function art(id){
+  const S=(c)=>`<svg viewBox="0 0 320 160" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">${c}</svg>`;
+  const tc="style=\"stroke:var(--tc)\"",ink="var(--ink)",mut="var(--muted)";
+  const ar=(x1,y1,x2,y2,col,w)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${col};stroke-width:${w||4};stroke-linecap:round"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-.45)} ${y2-h*Math.sin(a-.45)} L${x2-h*Math.cos(a+.45)} ${y2-h*Math.sin(a+.45)}Z" style="fill:${col}"/>`};
+  const tx=(x,y,s,o)=>`<text x="${x}" y="${y}" style="fill:${(o&&o.c)||ink};font:${(o&&o.f)||"700 12px"} Atkinson Hyperlegible,sans-serif" text-anchor="${(o&&o.a)||"middle"}">${s}</text>`;
+  if(id==="sociedad")return S(`<g transform="translate(90 80)" style="fill:none;stroke:var(--tc);stroke-width:3"><ellipse rx="56" ry="20"/><ellipse rx="56" ry="20" transform="rotate(60)"/><ellipse rx="56" ry="20" transform="rotate(-60)"/></g><circle cx="90" cy="80" r="9" style="fill:var(--sun)"/>${tx(90,150,"Ciencia: explica")}
+    <g transform="translate(235 78)"><circle r="34" style="fill:none;stroke:var(--tc);stroke-width:12;stroke-dasharray:12 9"/><circle r="24" style="fill:var(--tc)"/><circle r="9" style="fill:var(--paper)"/></g>${tx(235,150,"Tecnología: resuelve")}${ar(150,80,190,80,"var(--coral)",3)}${ar(190,92,150,92,"var(--coral)",3)}`);
+  if(id==="conversiones"){let t="";for(let i=0;i<=20;i++){const x=30+i*13;t+=`<line x1="${x}" y1="62" x2="${x}" y2="${i%10===0?92:i%5===0?84:76}" style="stroke:${ink};stroke-width:1.5"/>`}
+    return S(`<rect x="22" y="56" width="276" height="48" rx="6" style="fill:var(--sun);opacity:.85"/>${t}${tx(30,118,"0")}${tx(160,118,"50 cm")}${tx(290,118,"1 m")}${tx(160,36,"1 m = 100 cm   ·   1 in = 2.54 cm",{f:"800 15px"})}${tx(160,146,"1 km = 1 000 m",{c:mut})}`)}
+  if(id==="movimiento")return S(`<path d="M40 120 C 80 20, 150 20, 170 80 S 250 140, 280 50" style="fill:none;stroke:var(--tc);stroke-width:4;stroke-dasharray:8 7"/>${ar(40,120,276,54,"var(--coral)",4)}<circle cx="40" cy="120" r="7" style="fill:${ink}"/><circle cx="280" cy="50" r="7" style="fill:${ink}"/>${tx(40,145,"Inicio")}${tx(282,32,"Final")}${tx(110,26,"trayectoria",{c:"var(--tc)"})}${tx(175,112,"desplazamiento",{c:"var(--coral)"})}`);
+  if(id==="personajes"){const P=[["Tales",-624],["Aristóteles",-384],["Ptolomeo",100],["Copérnico",1473],["Galileo",1564],["Newton",1643]];
+    const X=y=>y<0?40+(y+650)/650*90:y<1000?135+y/1000*60:200+(y-1400)/260*95;
+    return S(`<line x1="20" y1="90" x2="305" y2="90" style="stroke:${ink};stroke-width:3"/>${P.map(([n,y],i)=>`<circle cx="${X(y)}" cy="90" r="8" style="fill:var(--tc)"/>${tx(X(y),i%2?122:66,n,{f:"700 11px"})}${tx(X(y),i%2?136:52,y<0?(-y)+" a.C.":y,{c:mut,f:"400 10px"})}`).join("")}`)}
+  if(id==="ondas"){let d="M10 80";for(let x=10;x<=310;x+=4)d+=` L${x} ${80-42*Math.sin((x-10)/100*2*Math.PI)}`;
+    return S(`<line x1="10" y1="80" x2="310" y2="80" style="stroke:${mut};stroke-dasharray:5 5"/><path d="${d}" style="fill:none;stroke:var(--tc);stroke-width:4"/>${tx(35,30,"cresta")}${tx(85,140,"valle")}<path d="M35 18 L35 12 L135 12 L135 18" style="fill:none;stroke:var(--coral);stroke-width:2"/>${tx(85,10,"λ",{c:"var(--coral)",f:"800 14px"})}${ar(235,80,235,40,"var(--coral)",2)}${tx(250,64,"A",{c:"var(--coral)",f:"800 14px"})}`)}
+  if(id==="sonido")return S(`<path d="M50 62 h26 l34 -28 v92 l-34 -28 h-26z" style="fill:var(--tc)"/>${[0,1,2].map(i=>`<path d="M${130+i*28} ${50-i*12} q ${22+i*8} ${30+i*12} 0 ${60+i*24}" style="fill:none;stroke:var(--tc);stroke-width:4;opacity:${1-i*.25}"/>`).join("")}${tx(240,60,"tono · intensidad",{a:"start",f:"700 11px"})}${tx(240,80,"timbre",{a:"start",f:"700 11px"})}${tx(240,104,"340 m/s en el aire",{a:"start",c:mut,f:"400 11px"})}`);
+  if(id==="fuerzas")return S(`<path d="M70 120 L230 120 L290 50 L130 50 Z" style="fill:var(--tc);opacity:.08;stroke:var(--tc);stroke-dasharray:6 6"/>${ar(70,120,228,120,"var(--tc)",4)}${ar(70,120,128,52,"var(--tc)",4)}${ar(70,120,286,54,"var(--coral)",5)}<circle cx="70" cy="120" r="6" style="fill:${ink}"/>${tx(150,140,"F₁")}${tx(86,72,"F₂")}${tx(200,76,"R",{c:"var(--coral)",f:"800 15px"})}`);
+  return "";
+}
+
+/* ================= LABORATORIOS NUEVOS ================= */
+let cleanups=[];
+const LABS={
+sociedad(box){
+  const INV={
+   "Horno de microondas":["Horno de microondas","Percy Spencer, ingeniero estadounidense que trabajaba con radares.","En 1945, en Estados Unidos.","Spencer notó que una barra de chocolate se derritió en su bolsillo cerca de un magnetrón de radar. Se buscó calentar alimentos más rápido.","El primero (1947) medía casi 1.8 m de alto y pesaba unos 340 kg; hoy cabe en cualquier cocina y es mucho más barato.","Calienta comida en minutos y ahorra tiempo y energía.","Ondas electromagnéticas (microondas) que hacen vibrar las moléculas de agua de los alimentos; esa vibración se convierte en calor."],
+   "Telescopio":["Telescopio","Hans Lippershey lo patentó; Galileo Galilei lo mejoró y lo apuntó al cielo.","En 1608, en los Países Bajos; Galileo construyó el suyo en 1609, en Italia.","Ver objetos lejanos: primero barcos en el mar y después los astros.","De dos lentes en un tubo a los telescopios de espejos (Newton, 1668) y a los espaciales como el Hubble (1990) y el James Webb (2021).","Permite estudiar planetas, estrellas y galaxias, y ayudó a la navegación.","Óptica: refracción de la luz en las lentes y reflexión en los espejos."],
+   "Refrigerador":["Refrigerador","Jacob Perkins construyó la primera máquina de refrigeración por compresión de vapor.","En 1834, en Inglaterra. Los refrigeradores para casa se volvieron comunes en la década de 1920.","Conservar los alimentos sin que se echen a perder; antes se usaban bloques de hielo.","De máquinas grandes y ruidosas con gases peligrosos a aparatos eficientes con refrigerantes menos dañinos.","Conserva alimentos y medicinas, como las vacunas.","Termodinámica: un líquido refrigerante absorbe el calor del interior al evaporarse y lo libera afuera al comprimirse."],
+   "Termómetro":["Termómetro","Galileo creó el termoscopio; Daniel Gabriel Fahrenheit, el termómetro de mercurio.","Hacia 1593 en Italia (termoscopio) y en 1714 en los Países Bajos (mercurio).","Medir con números qué tan caliente o frío está algo.","Del termoscopio sin escala al de mercurio con escalas (Fahrenheit, 1724; Celsius, 1742) y hoy a los digitales e infrarrojos.","Detectar fiebre, cocinar, pronosticar el clima y controlar procesos en la industria.","Dilatación térmica: los líquidos se expanden al calentarse. Los digitales usan cambios en la electricidad."]};
+  const Q=["a) ¿Cómo se llama?","b) ¿Quién lo inventó?","c) ¿Cuándo y dónde surgió?","d) ¿Qué necesidad motivó su creación?","e) ¿Cómo era inicialmente y cómo ha evolucionado?","f) Función y beneficios que aporta a la sociedad","g) ¿Con qué principio de la física se relaciona?"];
+  const R=["Investigación completa","Presentación del tríptico","Letras legibles","Volumen de voz en la exposición","Explicar el invento","Comentar el trabajo"];
+  const chk=store.get("rub",[]);
+  box.innerHTML=`<div class="lab"><div class="box"><h2>Proyecto: La física en mi bolsillo</h2><p class="sub">Elige un desarrollo tecnológico, investiga y elabora un tríptico informativo en tamaño cartulina. Aquí tienes cuatro ejemplos resueltos.</p>
+   <div class="chips" id="invs">${Object.keys(INV).map((k,i)=>`<button class="chip" data-k="${k}" aria-pressed="${i===0}">${k}</button>`).join("")}</div><div class="qa" id="qa" style="margin-top:12px"></div></div>
+   <div class="box"><h2>Formato del tríptico</h2><p class="sub">Una hoja doblada en tres partes.</p>
+   <div class="trip"><div><b>Portada</b><br>Título «La física en mi bolsillo», nombre del invento, imagen y breve introducción.</div><div><b>Interior</b><br>Preguntas a) a f) con imágenes.</div><div><b>Cierre</b><br>Principio de la física (g), conclusión y fuentes.</div></div>
+   <h3 style="margin:16px 0 6px">Lista de cotejo</h3><div class="checks">${R.map((r,i)=>`<label><input type="checkbox" data-r="${i}" ${chk.includes(i)?"checked":""}> ${r}</label>`).join("")}</div></div></div>`;
+  const show=k=>{box.querySelectorAll("#invs .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));$("#qa").innerHTML=Q.map((q,i)=>`<div><b>${q}</b>${INV[k][i]}</div>`).join("")};
+  box.querySelectorAll("#invs .chip").forEach(b=>b.onclick=()=>show(b.dataset.k));show("Horno de microondas");
+  box.querySelectorAll("[data-r]").forEach(c=>c.onchange=()=>{store.set("rub",[...box.querySelectorAll("[data-r]:checked")].map(x=>+x.dataset.r))});
+},
+conversiones(box){
+  const U={long:["Longitud",[["km",1000],["m",1],["cm",.01],["mm",.001],["in",.0254],["ft",.3048],["yd",.9144],["mi",1609.344]]],masa:["Masa",[["t",1000],["kg",1],["g",.001],["mg",1e-6],["lb",.4536],["oz",.02835]]],vol:["Volumen",[["m³",1000],["L",1],["mL",.001],["gal",3.785]]],tiempo:["Tiempo",[["día",86400],["h",3600],["min",60],["s",1]]]};
+  const D=[["Trabajo, energía, calor","joule","J"],["Fuerza","newton","N"],["Presión","pascal","Pa"],["Potencial eléctrico","voltio","V"],["Potencia","watt","W"],["Resistencia eléctrica","ohm","Ω"],["Frecuencia","hertz","Hz"],["Carga eléctrica","coulomb","C"],["Área","metro cuadrado","m²"],["Volumen","metro cúbico","m³"],["Velocidad","metro sobre segundo","m/s"],["Aceleración","metro sobre segundo al cuadrado","m/s²"],["Densidad","kilogramo sobre metro cúbico","kg/m³"]];
+  box.innerHTML=`<div class="lab"><div class="box"><h2>Convertidor con regla de tres</h2><p class="sub">Elige la magnitud y las unidades. Verás la tabla de la regla de tres y cómo se cancelan las unidades.</p>
+   <div class="row" style="align-items:center"><select class="in" id="km" aria-label="Magnitud">${Object.entries(U).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
+   <input class="in" id="kv" type="text" inputmode="decimal" value="650" style="width:110px" aria-label="Cantidad"><select class="in" id="kf" aria-label="De"></select><b>→</b><select class="in" id="kt" aria-label="A"></select></div>
+   <div class="r3wrap"><div class="r3" id="r3"></div></div><div class="formula" id="r3f" style="margin-top:12px"></div><p class="bigres" id="r3r"></p><ol class="steps" id="r3s" style="margin-top:8px"></ol></div>
+   <div class="box"><h2>Unidades derivadas del SI</h2><p class="sub">La caloría no aparece porque no es del SI: 1 cal = 4.184 J.</p><div class="scroll"><table class="data"><thead><tr><th>Magnitud</th><th>Unidad</th><th>Símbolo</th></tr></thead><tbody>${D.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+  const fill=(def)=>{const u=U[$("#km").value][1];["kf","kt"].forEach((id,j)=>$("#"+id).innerHTML=u.map(([n],i)=>`<option value="${i}" ${i===def[j]?"selected":""}>${n}</option>`).join(""))};
+  const calc=()=>{const u=U[$("#km").value][1],v=parseFloat($("#kv").value.replace(/\s/g,"").replace(",","."));const[fn,ff]=u[+$("#kf").value],[tn,ft]=u[+$("#kt").value];
+    if(isNaN(v)){$("#r3r").textContent="Escribe un número";return}
+    const eq=Number((ff/ft).toPrecision(10)),res=Number((v*ff/ft).toPrecision(10));let rows,f,steps;
+    if(fn===tn){$("#r3").innerHTML="";$("#r3f").innerHTML="Es la misma unidad.";$("#r3r").textContent=`${fmt(v)} ${fn}`;$("#r3s").innerHTML="";return}
+    if(eq>=1){rows=[`1 ${fn}`,`${fmt(eq)} ${tn}`,`${fmt(v)} ${fn}`,"x"];f=`x = (${fmt(v)} <s>${fn}</s>)(${fmt(eq)} ${tn}) ÷ (1 <s>${fn}</s>)`;steps=[`Equivalencia: 1 ${fn} = ${fmt(eq)} ${tn}.`,`Acomoda la tabla: la equivalencia arriba y tu dato (${fmt(v)} ${fn}) abajo, en la columna de ${fn}.`,`Multiplica en cruz: ${fmt(v)} × ${fmt(eq)}, y divide entre 1. Los ${fn} se cancelan.`]}
+    else{const k=Number((ft/ff).toPrecision(10));rows=[`1 ${tn}`,`${fmt(k)} ${fn}`,"x",`${fmt(v)} ${fn}`];f=`x = (1 ${tn})(${fmt(v)} <s>${fn}</s>) ÷ (${fmt(k)} <s>${fn}</s>)`;steps=[`Equivalencia: 1 ${tn} = ${fmt(k)} ${fn}.`,`Acomoda la tabla: la equivalencia arriba y tu dato (${fmt(v)} ${fn}) abajo, en la columna de ${fn}.`,`Multiplica en cruz: 1 × ${fmt(v)}, y divide entre ${fmt(k)}. Los ${fn} se cancelan.`]}
+    $("#r3").innerHTML=rows.map(r=>`<span class="${r==="x"?"x":""}">${r}</span>`).join("");$("#r3f").innerHTML=f;$("#r3r").textContent=`${fmt(v)} ${fn} = ${fmt(res)} ${tn}`;
+    $("#r3s").innerHTML=steps.map((s,i)=>`<li><b>${i+1}</b><span>${s}</span></li>`).join("")};
+  $("#km").onchange=()=>{fill([1,2]);calc()};["kv","kf","kt"].forEach(i=>$("#"+i).addEventListener("input",calc));
+  fill([1,0]);calc();
+},
+movimiento(box){
+  box.innerHTML=`<div class="lab"><div class="box"><h2>Distancia o desplazamiento</h2><p class="sub">Elige un recorrido y mira la diferencia: la distancia sigue el camino (trayectoria); el desplazamiento es la flecha recta del inicio a donde vas.</p>
+   <div class="fig" style="min-height:260px"><canvas id="mvc"></canvas></div>
+   <div class="chips" id="rts">${[["recta","Línea recta"],["curva","Curva"],["ida","Ida y vuelta"],["vuelta","Vuelta completa"]].map(([k,n],i)=>`<button class="chip" data-r="${k}" aria-pressed="${i===0}">${n}</button>`).join("")}</div>
+   <div class="row"><button class="btn pri" id="mgo">Correr</button></div>
+   <div class="readout"><div><span>Tiempo</span><b id="m1">0 s</b></div><div><span>Distancia recorrida</span><b id="m2">0 m</b></div><div><span>Desplazamiento</span><b id="m3">0 m</b></div><div><span>Rapidez media</span><b id="m4">0 m/s</b></div></div></div>
+   <div class="box"><h2>El triángulo de la velocidad</h2><p class="sub">Elige qué quieres calcular: se «tapa» esa letra y queda la fórmula.</p>
+   <div class="chips" id="unk">${[["v","Velocidad (v)"],["d","Distancia (d)"],["t","Tiempo (t)"]].map(([k,n],i)=>`<button class="chip" data-u="${k}" aria-pressed="${i===0}">${n}</button>`).join("")}</div>
+   <div class="row" style="align-items:center"><label for="sys" style="font-weight:700">Unidades</label><select class="in" id="sys"><option value="m">metros y segundos</option><option value="k">kilómetros y horas</option></select></div>
+   <div class="tri"><svg viewBox="0 0 200 150" id="triS" aria-label="Triángulo d sobre v por t"></svg></div>
+   <div class="ctrl" id="tin"></div><div class="formula" id="tf" style="margin-top:12px"></div></div></div>`;
+  const R={recta:[[10,30],[90,30]],curva:Array.from({length:41},(_,i)=>{const a=Math.PI-Math.PI*i/40;return[50+40*Math.cos(a),48-34*Math.sin(a)]}),ida:[[10,30],[90,30],[10,30]],vuelta:Array.from({length:61},(_,i)=>{const a=Math.PI/2+2*Math.PI*i/60;return[50+22*Math.cos(a),30+22*Math.sin(a)]})};
+  let rk="recta",run=null,x=null,W=0,H=0;
+  const pathOf=k=>{const p=R[k],c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,c,L:c[c.length-1]}};
+  const at=(P,s)=>{let i=1;while(i<P.c.length-1&&P.c[i]<s)i++;const f=(s-P.c[i-1])/(P.c[i]-P.c[i-1]||1);return[P.p[i-1][0]+(P.p[i][0]-P.p[i-1][0])*f,P.p[i-1][1]+(P.p[i][1]-P.p[i-1][1])*f]};
+  observers.push(canvasFit($("#mvc"),(c,w,h)=>{x=c;W=w;H=h}));
+  box.querySelectorAll("#rts .chip").forEach(b=>b.onclick=()=>{rk=b.dataset.r;run=null;box.querySelectorAll("#rts .chip").forEach(c=>c.setAttribute("aria-pressed",c===b))});
+  $("#mgo").onclick=()=>{run={t0:performance.now()};sfx.tick()};
+  const V=10;
+  loop(t=>{if(!x)return;const P=pathOf(rk),sc=Math.min(W/100,H/62),ox=(W-100*sc)/2,oy=(H-62*sc)/2,X=q=>[ox+q[0]*sc,oy+q[1]*sc];
+    const el=run?(t-run.t0)/1000:0,s=Math.min(P.L,V*el),cur=at(P,s),st=P.p[0],disp=Math.hypot(cur[0]-st[0],cur[1]-st[1]);
+    x.clearRect(0,0,W,H);x.strokeStyle=css("--line");x.lineWidth=1;for(let g=0;g<=100;g+=10){const a=X([g,0]),b=X([g,62]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}for(let g=0;g<=60;g+=10){const a=X([0,g]),b=X([100,g]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+    x.setLineDash([7,6]);x.strokeStyle=css("--muted");x.lineWidth=2.5;x.beginPath();P.p.forEach((q,i)=>{const a=X(i===P.p.length-1&&rk==="ida"?[q[0],q[1]+1.6]:q);i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])});x.stroke();x.setLineDash([]);
+    x.strokeStyle=getComputedStyle($("#main")).getPropertyValue("--tc");x.lineWidth=4;x.beginPath();let first=true;for(let d=0;d<=s;d+=.5){const a=X(at(P,d));first?x.moveTo(a[0],a[1]):x.lineTo(a[0],a[1]);first=false}x.stroke();
+    const a0=X(st),a1=X(cur);if(disp>.5){const col=css("--coral");x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(a0[0],a0[1]);x.lineTo(a1[0],a1[1]);x.stroke();const an=Math.atan2(a1[1]-a0[1],a1[0]-a0[0]);x.beginPath();x.moveTo(a1[0],a1[1]);x.lineTo(a1[0]-12*Math.cos(an-.4),a1[1]-12*Math.sin(an-.4));x.lineTo(a1[0]-12*Math.cos(an+.4),a1[1]-12*Math.sin(an+.4));x.fill()}
+    x.fillStyle=css("--ink");x.beginPath();x.arc(a0[0],a0[1],6,0,7);x.fill();x.font="700 12px Atkinson Hyperlegible, sans-serif";x.textAlign="center";x.fillText("Inicio",a0[0],a0[1]+20);
+    x.fillStyle=css("--sun");x.beginPath();x.arc(a1[0],a1[1],10,0,7);x.fill();x.strokeStyle=css("--ink");x.lineWidth=2;x.stroke();
+    x.fillStyle=css("--muted");x.textAlign="left";x.font="12px Atkinson Hyperlegible, sans-serif";x.fillText("Cada cuadro = 10 m · el corredor va a 10 m/s",8,H-8);
+    const tt=s/V;$("#m1").textContent=tt.toFixed(1)+" s";$("#m2").textContent=s.toFixed(1)+" m";$("#m3").textContent=disp.toFixed(1)+" m";$("#m4").textContent=(tt>0?s/tt:0).toFixed(1)+" m/s";
+  });
+  let unk="v";
+  const draw=()=>{const sys=$("#sys").value,u=sys==="m"?{d:"m",t:"s",v:"m/s"}:{d:"km",t:"h",v:"km/h"};
+    const col=l=>l===unk?"var(--tc)":"var(--ink)",op=l=>l===unk?1:.9;
+    $("#triS").innerHTML=`<path d="M100 8 L192 142 L8 142 Z" style="fill:var(--paper2);stroke:var(--ink);stroke-width:2"/><line x1="38" y1="98" x2="162" y2="98" style="stroke:var(--ink);stroke-width:2"/><line x1="100" y1="98" x2="100" y2="142" style="stroke:var(--ink);stroke-width:2"/>
+     ${["d","v","t"].map((l,i)=>{const p=[[100,78],[68,130],[132,130]][i];return`${l===unk?`<circle cx="${p[0]}" cy="${p[1]-8}" r="19" style="fill:var(--tc);opacity:.18"/>`:""}<text x="${p[0]}" y="${p[1]}" text-anchor="middle" style="font:800 26px Archivo,sans-serif;fill:${col(l)};opacity:${op(l)}">${l}</text>`}).join("")}<text x="100" y="124" text-anchor="middle" style="font:800 16px Archivo,sans-serif;fill:var(--muted)">×</text>`;
+    const known=["v","d","t"].filter(l=>l!==unk),def={v:20,d:480,t:24};
+    $("#tin").innerHTML=known.map(l=>`<label for="ti${l}">${l}</label><input class="in" id="ti${l}" type="text" inputmode="decimal" value="${draw.vals&&draw.vals[l]!=null?draw.vals[l]:def[l]}"><output>${u[l]}</output>`).join("");
+    const go=()=>{draw.vals=draw.vals||{};known.forEach(l=>draw.vals[l]=$("#ti"+l).value);const g=l=>parseFloat(String(draw.vals[l]).replace(",","."));let txt;
+      if(unk==="v"){const r=g("d")/g("t");txt=`v = d ÷ t = ${fmt(g("d"))} ${u.d} ÷ ${fmt(g("t"))} ${u.t} = <b>${isFinite(r)?fmt(+r.toFixed(3)):"?"} ${u.v}</b>`}
+      if(unk==="d"){const r=g("v")*g("t");txt=`d = v · t = (${fmt(g("v"))} ${u.v})(${fmt(g("t"))} ${u.t}) = <b>${isFinite(r)?fmt(+r.toFixed(3)):"?"} ${u.d}</b>`}
+      if(unk==="t"){const r=g("d")/g("v");txt=`t = d ÷ v = ${fmt(g("d"))} ${u.d} ÷ ${fmt(g("v"))} ${u.v} = <b>${isFinite(r)?fmt(+r.toFixed(3)):"?"} ${u.t}</b>`}
+      $("#tf").innerHTML=txt+`<small>${unk==="d"?"v y t quedan juntas abajo: se multiplican":"queda una letra arriba y otra abajo: se dividen"}</small>`};
+    known.forEach(l=>$("#ti"+l).oninput=go);go()};
+  box.querySelectorAll("#unk .chip").forEach(b=>b.onclick=()=>{unk=b.dataset.u;box.querySelectorAll("#unk .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));draw()});
+  $("#sys").onchange=draw;draw();
+},
+personajes(box){
+  box.innerHTML=`<div class="lab"><div class="box"><h2>¿Geocéntrico o heliocéntrico?</h2><p class="sub">Los mismos movimientos vistos de dos formas. En el modelo de Ptolomeo, Marte dibuja lazos (epiciclos); en el de Copérnico, todo gira alrededor del Sol.</p>
+   <div class="fig" style="min-height:340px"><canvas id="orb"></canvas></div>
+   <div class="chips" id="mods"><button class="chip" data-m="geo" aria-pressed="true">Geocéntrico (Ptolomeo)</button><button class="chip" data-m="helio" aria-pressed="false">Heliocéntrico (Copérnico)</button></div>
+   <p class="fb" id="retro" aria-live="polite"></p></div>
+   <div class="box"><h2>¿Qué estás viendo?</h2><div class="qa">
+    <div><b>Geocéntrico</b>La Tierra está fija en el centro. El Sol gira a su alrededor y Marte parece avanzar, detenerse, retroceder y volver a avanzar. Ptolomeo explicó esos lazos con epiciclos.</div>
+    <div><b>Heliocéntrico</b>El Sol está en el centro. La Tierra tarda 1 año en dar una vuelta y Marte casi 2. Cuando la Tierra rebasa a Marte, desde aquí parece que Marte retrocede.</div>
+    <div><b>¿Cuál es correcto?</b>Las observaciones de Galileo con el telescopio (las fases de Venus y las lunas de Júpiter) apoyaron el modelo de Copérnico.</div></div></div></div>`;
+  let mode="geo",x=null,W=0,H=0,trail=[],yr=0,last=0,prevA=null;
+  observers.push(canvasFit($("#orb"),(c,w,h)=>{x=c;W=w;H=h}));
+  box.querySelectorAll("#mods .chip").forEach(b=>b.onclick=()=>{mode=b.dataset.m;trail=[];box.querySelectorAll("#mods .chip").forEach(c=>c.setAttribute("aria-pressed",c===b))});
+  loop(t=>{if(!x||W<60||H<60)return;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!reduce)yr+=dt*.25;
+    const E=[Math.cos(2*Math.PI*yr),Math.sin(2*Math.PI*yr)],M=[1.52*Math.cos(2*Math.PI*yr/1.88+1),1.52*Math.sin(2*Math.PI*yr/1.88+1)];
+    const cx=W/2,cy=H/2,R=Math.min(W,H)/2-18;x.clearRect(0,0,W,H);
+    const dot=(p,r,c,lab)=>{x.fillStyle=c;x.beginPath();x.arc(p[0],p[1],r,0,7);x.fill();if(lab){x.fillStyle=css("--ink");x.font="700 12px Atkinson Hyperlegible, sans-serif";x.textAlign="center";x.fillText(lab,p[0],p[1]-r-6)}};
+    const ring=(r)=>{x.strokeStyle=css("--line");x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()};
+    if(mode==="helio"){const s=R/1.6;ring(s);ring(1.52*s);dot([cx,cy],16,css("--sun"),"Sol");dot([cx+E[0]*s,cy-E[1]*s],8,"#2f7fe0","Tierra");dot([cx+M[0]*s,cy-M[1]*s],7,css("--coral"),"Marte");$("#retro").textContent=""}
+    else{const s=R/2.55,Sg=[-E[0],-E[1]],Mg=[M[0]-E[0],M[1]-E[1]];ring(s);
+      trail.push(Mg);if(trail.length>520)trail.shift();x.strokeStyle=css("--coral");x.globalAlpha=.55;x.lineWidth=2;x.beginPath();trail.forEach((p,i)=>{const q=[cx+p[0]*s,cy-p[1]*s];i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.stroke();x.globalAlpha=1;
+      dot([cx,cy],12,"#2f7fe0","Tierra");dot([cx+Sg[0]*s,cy-Sg[1]*s],13,css("--sun"),"Sol");dot([cx+Mg[0]*s,cy-Mg[1]*s],7,css("--coral"),"Marte");
+      const a=Math.atan2(Mg[1],Mg[0]);if(prevA!=null){let d=a-prevA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;$("#retro").className="fb "+(d<0?"bad":"ok");$("#retro").textContent=d<0?"Ahora Marte parece retroceder (movimiento retrógrado).":"Marte avanza normalmente en el cielo."}prevA=a}
+  });
+},
+ondas(box){
+  const DEF={cresta:"Cresta: la parte más elevada de la onda.",valle:"Valle: el punto más bajo de la onda.",nodo:"Nodo: el punto donde la onda cruza la línea de equilibrio.",amp:"Amplitud: la elongación máxima, de la línea de equilibrio a la cresta o al valle.",lam:"Longitud de onda (λ): la distancia entre dos crestas (o dos valles) sucesivas.",eq:"Línea de equilibrio: la posición de reposo de la onda.",elo:"Elongación: la distancia de un punto de la onda a la línea de equilibrio en un instante."};
+  box.innerHTML=`<div class="lab"><div class="box"><h2>Laboratorio de ondas</h2><p class="sub">Cambia la amplitud, la longitud de onda y la frecuencia. Toca una parte para verla marcada.</p>
+   <div class="chips" id="wty"><button class="chip" data-t="tr" aria-pressed="true">Transversal</button><button class="chip" data-t="lo" aria-pressed="false">Longitudinal</button><button class="chip" id="wpa" aria-pressed="false">Pausar</button></div>
+   <div class="fig" style="min-height:260px"><canvas id="wc"></canvas></div>
+   <div class="chips" id="wpt">${Object.keys(DEF).map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k==="cresta"}">${DEF[k].split(":")[0]}</button>`).join("")}</div><p class="sub" id="wdef" style="margin-top:8px"></p>
+   <div class="ctrl"><label for="wA">Amplitud</label><input type="range" id="wA" min="0.2" max="1.2" step="0.1" value="0.8"><output id="oA"></output>
+   <label for="wL">Longitud λ</label><input type="range" id="wL" min="2" max="8" step="0.5" value="4"><output id="oL"></output>
+   <label for="wF">Frecuencia f</label><input type="range" id="wF" min="0.1" max="1.5" step="0.1" value="0.5"><output id="oF2"></output></div>
+   <div class="readout"><div><span>Velocidad v = λ · f</span><b id="wv"></b></div><div><span>Periodo T = 1 ÷ f</span><b id="wT"></b></div></div></div>
+   <div class="box"><h2>Interferencia</h2><p class="sub">Dos ondas se encuentran. Mueve el desfase: a 0° están en fase (constructiva); a 180°, en contrafase (destructiva).</p>
+   <div class="fig" style="min-height:280px"><canvas id="ic"></canvas></div>
+   <div class="ctrl"><label for="iP">Desfase</label><input type="range" id="iP" min="0" max="360" step="15" value="0"><output id="oP2"></output></div>
+   <p class="bigres" id="itype"></p></div></div>`;
+  let typ="tr",part="cresta",paused=false,tw=0,last=0,x=null,W=0,H=0,y2=null,W2=0,H2=0;
+  observers.push(canvasFit($("#wc"),(c,w,h)=>{x=c;W=w;H=h}));observers.push(canvasFit($("#ic"),(c,w,h)=>{y2=c;W2=w;H2=h}));
+  const g=id=>+$("#"+id).value;
+  const upd=()=>{$("#oA").textContent=g("wA").toFixed(1)+" m";$("#oL").textContent=g("wL")+" m";$("#oF2").textContent=g("wF").toFixed(1)+" Hz";$("#wv").textContent=fmt(+(g("wL")*g("wF")).toFixed(2))+" m/s";$("#wT").textContent=fmt(+(1/g("wF")).toFixed(2))+" s";$("#wdef").textContent=typ==="tr"?DEF[part]:"En una onda longitudinal las partículas se juntan (compresiones) y se separan (rarefacciones) en la misma dirección en que avanza la onda. La distancia entre dos compresiones también es λ.";$("#oP2").textContent=g("iP")+"°";
+    const p=g("iP");$("#itype").textContent=p%360===0?"Interferencia constructiva: la amplitud se duplica":p===180?"Interferencia destructiva: las ondas se cancelan":"Interferencia parcial"};
+  ["wA","wL","wF","iP"].forEach(i=>$("#"+i).oninput=upd);
+  box.querySelectorAll("#wty [data-t]").forEach(b=>b.onclick=()=>{typ=b.dataset.t;box.querySelectorAll("#wty [data-t]").forEach(c=>c.setAttribute("aria-pressed",c===b));upd()});
+  $("#wpa").onclick=()=>{paused=!paused;$("#wpa").setAttribute("aria-pressed",paused);$("#wpa").textContent=paused?"Continuar":"Pausar"};
+  box.querySelectorAll("#wpt .chip").forEach(b=>b.onclick=()=>{part=b.dataset.k;box.querySelectorAll("#wpt .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));upd()});upd();
+  const arrow=(c,x0,y0,x1,y1,col)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();const a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-9*Math.cos(a-.45),y1-9*Math.sin(a-.45));c.lineTo(x1-9*Math.cos(a+.45),y1-9*Math.sin(a+.45));c.fill()};
+  loop(t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!paused&&!reduce)tw+=dt;
+    const tcol=getComputedStyle($("#main")).getPropertyValue("--tc").trim()||"#0582a8",ink=css("--ink"),mut=css("--muted"),cor=css("--coral");
+    if(x){const A=g("wA"),L=g("wL"),f=g("wF"),pxm=W/16,cy=H/2,Ap=A*pxm*1.6,ph=xm=>2*Math.PI*(xm/L-f*tw),Y=xm=>cy-Ap*Math.sin(ph(xm));
+      x.clearRect(0,0,W,H);x.setLineDash([6,6]);x.strokeStyle=part==="eq"&&typ==="tr"?cor:mut;x.lineWidth=part==="eq"&&typ==="tr"?2.5:1;x.beginPath();x.moveTo(0,cy);x.lineTo(W,cy);x.stroke();x.setLineDash([]);
+      x.font="700 12px Atkinson Hyperlegible, sans-serif";x.textAlign="center";
+      if(typ==="tr"){x.strokeStyle=tcol;x.lineWidth=3.5;x.beginPath();for(let px=0;px<=W;px+=2){const yy=Y(px/pxm);px?x.lineTo(px,yy):x.moveTo(px,yy)}x.stroke();
+        for(let xm=.5;xm<16;xm+=1){x.fillStyle=Math.abs(xm-4.5)<.01?cor:ink;x.beginPath();x.arc(xm*pxm,Y(xm),Math.abs(xm-4.5)<.01?6:3.5,0,7);x.fill()}
+        const off=((f*tw)%1+1)%1,crest=n=>L*(n+.25+off),vall=n=>L*(n+.75+off),node=n=>L*(n/2+off);
+        const mark=(xm,yy,lab)=>{if(xm<0||xm>16)return;x.strokeStyle=cor;x.lineWidth=2.5;x.beginPath();x.arc(xm*pxm,yy,9,0,7);x.stroke();x.fillStyle=cor;x.fillText(lab,xm*pxm,yy+(yy<cy?-16:24))};
+        if(part==="cresta")for(let n=-2;n<6;n++)mark(crest(n),cy-Ap,"cresta");
+        if(part==="valle")for(let n=-2;n<6;n++)mark(vall(n),cy+Ap,"valle");
+        if(part==="nodo")for(let n=-4;n<12;n++)mark(node(n),cy,"nodo");
+        if(part==="amp"){let c=crest(-2);while(c<3)c+=L;arrow(x,c*pxm,cy,c*pxm,cy-Ap+4,cor);x.fillStyle=cor;x.textAlign="left";x.fillText("A = "+A.toFixed(1)+" m",c*pxm+8,cy-Ap/2)}
+        if(part==="lam"){let c=crest(-2);while(c<2)c+=L;if(c+L>15.5)c-=L;const y0=cy-Ap-18;x.strokeStyle=cor;x.lineWidth=2.5;x.beginPath();x.moveTo(c*pxm,y0+8);x.lineTo(c*pxm,y0);x.lineTo((c+L)*pxm,y0);x.lineTo((c+L)*pxm,y0+8);x.stroke();x.fillStyle=cor;x.fillText("λ = "+L+" m",(c+L/2)*pxm,y0-6)}
+        if(part==="elo"){const xm=4.5,yy=Y(xm);arrow(x,xm*pxm,cy,xm*pxm,yy,cor);x.fillStyle=cor;x.textAlign="left";x.fillText("elongación",xm*pxm+10,(cy+yy)/2)}
+        x.fillStyle=mut;x.textAlign="left";x.fillText("La partícula roja solo sube y baja: la energía avanza, la materia no.",8,H-8)}
+      else{for(let xm=.1;xm<16;xm+=.25){const s=A*.35*Math.sin(ph(xm)),px=(xm+s)*pxm;x.strokeStyle=Math.abs(xm-4.6)<.01?cor:tcol;x.lineWidth=Math.abs(xm-4.6)<.01?4:2;x.beginPath();x.moveTo(px,cy-55);x.lineTo(px,cy+55);x.stroke()}
+        x.fillStyle=mut;x.textAlign="left";x.fillText("Compresiones (líneas juntas) y rarefacciones (separadas). La línea roja va y viene.",8,H-8)}}
+    if(y2){const P=g("iP")*Math.PI/180,cy1=H2*.27,cy2=H2*.72,pxm=W2/16,a=H2*.1,L=4,f=.4,ph=xm=>2*Math.PI*(xm/L-f*tw);
+      y2.clearRect(0,0,W2,H2);[cy1,cy2].forEach(c=>{y2.setLineDash([5,5]);y2.strokeStyle=mut;y2.lineWidth=1;y2.beginPath();y2.moveTo(0,c);y2.lineTo(W2,c);y2.stroke()});y2.setLineDash([]);
+      const cur=(fn,c,col,w)=>{y2.strokeStyle=col;y2.lineWidth=w;y2.beginPath();for(let px=0;px<=W2;px+=2){const yy=c-fn(px/pxm);px?y2.lineTo(px,yy):y2.moveTo(px,yy)}y2.stroke()};
+      cur(xm=>a*Math.sin(ph(xm)),cy1,tcol,2.5);cur(xm=>a*Math.sin(ph(xm)+P),cy1,cor,2.5);cur(xm=>a*Math.sin(ph(xm))+a*Math.sin(ph(xm)+P),cy2,ink,3.5);
+      y2.font="700 12px Atkinson Hyperlegible, sans-serif";y2.fillStyle=mut;y2.textAlign="left";y2.fillText("Onda 1 y onda 2",8,16);y2.fillText("Suma (resultado)",8,H2*.5+8)}
+  });
+},
+sonido(box){
+  const TIM=[["sine","Flauta (onda suave)"],["triangle","Ocarina (triangular)"],["square","Clarinete (cuadrada)"],["sawtooth","Violín (diente de sierra)"]];
+  box.innerHTML=`<div class="lab"><div class="box"><h2>Sintetizador de sonido</h2><p class="sub">Escucha cómo cambia el sonido. <b>Baja el volumen de tu dispositivo</b> antes de empezar, sobre todo con tonos agudos.</p>
+   <div class="fig" style="min-height:200px"><canvas id="sc"></canvas></div>
+   <div class="row"><button class="btn pri" id="sp">▶ Reproducir</button>${[[110,"Grave 110 Hz"],[440,"La 440 Hz"],[2000,"Agudo 2 000 Hz"],[10000,"Muy agudo 10 000 Hz"]].map(([f,n])=>`<button class="btn ghost" data-f="${f}">${n}</button>`).join("")}</div>
+   <div class="ctrl"><label for="sF">Tono</label><input type="range" id="sF" min="0" max="1000" value="${Math.round(Math.log(440/20)/Math.log(1000)*1000)}"><output id="oSF"></output>
+   <label for="sV">Volumen</label><input type="range" id="sV" min="0" max="100" value="40"><output id="oSV"></output>
+   <label for="sT">Timbre</label><select class="in" id="sT">${TIM.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><output></output></div>
+   <div class="readout"><div><span>Frecuencia (tono)</span><b id="s1"></b></div><div><span>Tipo de sonido</span><b id="s2"></b></div><div><span>Longitud de onda en el aire</span><b id="s3"></b></div><div><span>Periodo</span><b id="s4"></b></div></div></div>
+   <div class="box"><h2>Carrera del sonido: 1 km</h2><p class="sub">El sonido viaja más rápido en los sólidos. Lanza un sonido por aire, agua y acero.</p>
+   <div class="race2" id="rc">${[["Aire",340],["Agua",1435],["Acero",5000]].map(([n,v])=>`<div class="lane"><span>${n}<small>${fmt(v)} m/s</small></span><div class="trk"><i data-v="${v}"></i></div><b data-tv="${v}">${(1000/v).toFixed(2)} s</b></div>`).join("")}</div>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px;min-height:40px"><input type="checkbox" id="slow" checked> Cámara lenta (×5)</label>
+   <div class="row"><button class="btn pri" id="rgo">Enviar sonido</button></div></div></div>`;
+  let osc=null,gain=null,x=null,W=0,H=0;
+  const f=()=>20*Math.pow(1000,+$("#sF").value/1000),vol=()=>+$("#sV").value/100;
+  const info=()=>{const F=f();$("#oSF").textContent=Math.round(F)+" Hz";$("#oSV").textContent=$("#sV").value+" %";$("#s1").textContent=fmt(Math.round(F))+" Hz";$("#s2").textContent=F<250?"Grave":F<2000?"Medio":"Agudo";$("#s3").textContent=fmt(+(340/F).toFixed(3))+" m";$("#s4").textContent=fmt(+(1000/F).toFixed(3))+" ms";
+    if(osc){osc.frequency.setTargetAtTime(F,AC.currentTime,.02);osc.type=$("#sT").value;gain.gain.setTargetAtTime(vol()*.18,AC.currentTime,.03)}};
+  const stop=()=>{if(osc){try{gain.gain.setTargetAtTime(0,AC.currentTime,.03);osc.stop(AC.currentTime+.15)}catch(e){}osc=null}$("#sp")&&($("#sp").textContent="▶ Reproducir")};
+  cleanups.push(stop);
+  $("#sp").onclick=()=>{if(osc){stop();return}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();osc=AC.createOscillator();gain=AC.createGain();gain.gain.value=0;osc.connect(gain).connect(AC.destination);osc.start();$("#sp").textContent="■ Detener";info()}catch(e){toast("Tu navegador no pudo reproducir sonido")}};
+  box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{$("#sF").value=Math.round(Math.log(+b.dataset.f/20)/Math.log(1000)*1000);info()});
+  ["sF","sV","sT"].forEach(i=>$("#"+i).addEventListener("input",info));info();
+  observers.push(canvasFit($("#sc"),(c,w,h)=>{x=c;W=w;H=h}));
+  let rgo=null;$("#rgo").onclick=()=>{rgo=performance.now();sfx.tick()};
+  loop(t=>{if(x){const F=f(),cyc=Math.max(1,Math.min(60,F/55)),A=(H/2-14)*Math.max(.08,vol()),ty=$("#sT").value,cy=H/2;
+      x.clearRect(0,0,W,H);x.strokeStyle=css("--line");x.beginPath();x.moveTo(0,cy);x.lineTo(W,cy);x.stroke();
+      x.strokeStyle=getComputedStyle($("#main")).getPropertyValue("--tc").trim()||"#5b4bb7";x.lineWidth=2.5;x.beginPath();
+      const sh=p=>{p=((p%1)+1)%1;return ty==="sine"?Math.sin(2*Math.PI*p):ty==="square"?(p<.5?1:-1):ty==="triangle"?(p<.5?4*p-1:3-4*p):2*p-1};
+      const mv=osc&&!reduce?t/1000*.6:0;for(let px=0;px<=W;px+=1){const yy=cy-A*sh(px/W*cyc-mv);px?x.lineTo(px,yy):x.moveTo(px,yy)}x.stroke();
+      x.fillStyle=css("--muted");x.font="12px Atkinson Hyperlegible, sans-serif";x.fillText("Más ondas en la pantalla = frecuencia más alta (más agudo). Más altura = más volumen.",8,H-6)}
+    if(rgo!=null){const k=$("#slow").checked?5:1,el=(t-rgo)/1000/k;box.querySelectorAll("#rc i").forEach(i=>{const v=+i.dataset.v;i.style.width=Math.min(100,el*v/1000*100)+"%"})}});
+},
+fuerzas(box){
+  box.innerHTML=`<div class="lab"><div class="box"><h2>Tira y afloja</h2><p class="sub">Fuerzas colineales en sentido contrario: se restan. Gana el lado hacia donde apunta la resultante.</p>
+   <div class="fig" style="min-height:200px"><canvas id="tg"></canvas></div>
+   <div class="ctrl"><label for="tL">Equipo izquierdo</label><input type="range" id="tL" min="0" max="300" step="10" value="90"><output id="oTL"></output>
+   <label for="tR">Equipo derecho</label><input type="range" id="tR" min="0" max="300" step="10" value="120"><output id="oTR"></output></div>
+   <div class="formula" id="tgf" style="margin-top:12px"></div></div>
+   <div class="box"><h2>Mesa de fuerzas concurrentes</h2><p class="sub">Arrastra la punta de cada flecha. Cada cuadro = 10 N.</p>
+   <div class="chips" id="fmod"><button class="chip" data-m="par" aria-pressed="true">Paralelogramo</button><button class="chip" data-m="pol" aria-pressed="false">Polígono</button></div>
+   <div class="fig" style="min-height:320px"><canvas id="fc" style="touch-action:none;cursor:grab"></canvas></div>
+   <div class="row">${[["90","A 90°: 30 N y 40 N"],["same","Mismo sentido"],["opp","Sentido contrario"]].map(([k,n])=>`<button class="btn ghost" data-p="${k}">${n}</button>`).join("")}</div>
+   <div class="readout"><div><span>F₁</span><b id="f1"></b></div><div><span>F₂</span><b id="f2"></b></div><div><span>Resultante R</span><b id="fr"></b></div><div><span>Ángulo entre F₁ y F₂</span><b id="fa"></b></div></div></div></div>`;
+  let x=null,W=0,H=0,c2=null,W2=0,H2=0,shift=0,mode="par",F=[[30,0],[0,40]],drag=-1;
+  observers.push(canvasFit($("#tg"),(c,w,h)=>{x=c;W=w;H=h}));observers.push(canvasFit($("#fc"),(c,w,h)=>{c2=c;W2=w;H2=h}));
+  const upT=()=>{const L=+$("#tL").value,Rr=+$("#tR").value,R=Rr-L;$("#oTL").textContent=L+" N";$("#oTR").textContent=Rr+" N";
+    $("#tgf").innerHTML=`R = ${Rr} N − ${L} N = <b>${Math.abs(R)} N</b><small>${R===0?"Equilibrio: nadie gana":"hacia la "+(R>0?"derecha: gana el equipo derecho":"izquierda: gana el equipo izquierdo")}</small>`};
+  ["tL","tR"].forEach(i=>$("#"+i).oninput=upT);upT();
+  const mag=v=>Math.hypot(v[0],v[1]),ang=v=>(Math.atan2(v[1],v[0])*180/Math.PI+360)%360;
+  const upF=()=>{const R=[F[0][0]+F[1][0],F[0][1]+F[1][1]];let b=Math.abs(ang(F[0])-ang(F[1]));if(b>180)b=360-b;
+    $("#f1").textContent=fmt(+mag(F[0]).toFixed(1))+" N, "+Math.round(ang(F[0]))+"°";$("#f2").textContent=fmt(+mag(F[1]).toFixed(1))+" N, "+Math.round(ang(F[1]))+"°";$("#fr").textContent=fmt(+mag(R).toFixed(1))+" N, "+(mag(R)<.01?"—":Math.round(ang(R))+"°");$("#fa").textContent=(mag(F[0])&&mag(F[1])?Math.round(b):0)+"°"};
+  upF();
+  box.querySelectorAll("#fmod .chip").forEach(b=>b.onclick=()=>{mode=b.dataset.m;box.querySelectorAll("#fmod .chip").forEach(c=>c.setAttribute("aria-pressed",c===b))});
+  box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{F=b.dataset.p==="90"?[[30,0],[0,40]]:b.dataset.p==="same"?[[30,0],[40,0]]:[[60,0],[-40,0]];upF()});
+  const geo=()=>{const cell=Math.min(W2,H2)/12,o=[W2/2,H2/2];return{cell,o,P:v=>[o[0]+v[0]/10*cell,o[1]-v[1]/10*cell]}};
+  const cv=$("#fc");
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{const{P}=geo(),p=pos(e);let best=-1,bd=26;F.forEach((v,i)=>{const q=P(v),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=i}});drag=best;if(best>=0){cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"}};
+  cv.onpointermove=e=>{if(drag<0)return;const{cell,o}=geo(),p=pos(e);let vx=(p[0]-o[0])/cell*10,vy=-(p[1]-o[1])/cell*10;vx=Math.max(-60,Math.min(60,Math.round(vx/5)*5));vy=Math.max(-60,Math.min(60,Math.round(vy/5)*5));F[drag]=[vx,vy];upF()};
+  cv.onpointerup=cv.onpointercancel=()=>{drag=-1;cv.style.cursor="grab"};
+  const arw=(c,a,b,col,w,lab)=>{const an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<2)return;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]-6*Math.cos(an),b[1]-6*Math.sin(an));c.stroke();c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-14*Math.cos(an-.4),b[1]-14*Math.sin(an-.4));c.lineTo(b[0]-14*Math.cos(an+.4),b[1]-14*Math.sin(an+.4));c.fill();if(lab){c.font="800 14px Archivo, sans-serif";c.fillText(lab,b[0]+8,b[1]-8)}};
+  loop(()=>{const tc=getComputedStyle($("#main")).getPropertyValue("--tc").trim()||"#a0222e",cor=css("--coral"),ink=css("--ink"),mut=css("--muted");
+    if(x){const L=+$("#tL").value,Rr=+$("#tR").value,target=(Rr-L)*.25;shift+=(target-shift)*(reduce?1:.08);const cy=H*.45,cx=W/2+shift;
+      x.clearRect(0,0,W,H);x.strokeStyle=mut;x.setLineDash([4,5]);x.beginPath();x.moveTo(W/2,cy-50);x.lineTo(W/2,cy+50);x.stroke();x.setLineDash([]);
+      x.strokeStyle="#a0763e";x.lineWidth=5;x.beginPath();x.moveTo(40,cy);x.lineTo(W-40,cy);x.stroke();x.fillStyle=cor;x.fillRect(cx-4,cy-14,8,28);
+      const guy=(gx,dir)=>{x.strokeStyle=ink;x.fillStyle=ink;x.lineWidth=3;x.beginPath();x.arc(gx-dir*10,cy-34,8,0,7);x.fill();x.beginPath();x.moveTo(gx-dir*10,cy-26);x.lineTo(gx-dir*2,cy+4);x.lineTo(gx-dir*16,cy+30);x.moveTo(gx-dir*2,cy+4);x.lineTo(gx+dir*10,cy+30);x.moveTo(gx-dir*8,cy-14);x.lineTo(gx+dir*8,cy);x.stroke()};
+      guy(60+shift,-1);guy(95+shift,-1);guy(W-60+shift,1);guy(W-95+shift,1);
+      const sc=Math.min(.6,(W/2-60)/300);if(L)arw(x,[cx,cy+46],[cx-L*sc,cy+46],tc,4,"");if(Rr)arw(x,[cx,cy+46],[cx+Rr*sc,cy+46],tc,4,"");
+      x.font="700 12px Atkinson Hyperlegible, sans-serif";x.fillStyle=ink;x.textAlign="center";x.fillText(L+" N",cx-L*sc/2,cy+66);x.fillText(Rr+" N",cx+Rr*sc/2,cy+66);
+      if(Rr!==L){arw(x,[cx,cy-62],[cx+(Rr-L)*sc,cy-62],cor,5,"");x.fillStyle=cor;x.fillText("R = "+Math.abs(Rr-L)+" N",cx+(Rr-L)*sc/2,cy-72)}x.textAlign="left"}
+    if(c2){const{cell,o,P}=geo();c2.clearRect(0,0,W2,H2);c2.strokeStyle=css("--line");c2.lineWidth=1;for(let i=-7;i<=7;i++){c2.beginPath();c2.moveTo(o[0]+i*cell,0);c2.lineTo(o[0]+i*cell,H2);c2.stroke();c2.beginPath();c2.moveTo(0,o[1]+i*cell);c2.lineTo(W2,o[1]+i*cell);c2.stroke()}
+      c2.strokeStyle=mut;c2.lineWidth=1.5;c2.beginPath();c2.moveTo(0,o[1]);c2.lineTo(W2,o[1]);c2.moveTo(o[0],0);c2.lineTo(o[0],H2);c2.stroke();
+      const a=P(F[0]),b=P(F[1]),R=[F[0][0]+F[1][0],F[0][1]+F[1][1]],r=P(R);
+      if(mode==="par"){c2.setLineDash([6,6]);c2.strokeStyle=mut;c2.lineWidth=2;c2.beginPath();c2.moveTo(a[0],a[1]);c2.lineTo(r[0],r[1]);c2.lineTo(b[0],b[1]);c2.stroke();c2.setLineDash([]);arw(c2,o,a,tc,4,"F₁");arw(c2,o,b,tc,4,"F₂")}
+      else{arw(c2,o,a,tc,4,"F₁");c2.globalAlpha=.25;arw(c2,o,b,tc,3,"");c2.globalAlpha=1;arw(c2,a,r,tc,4,"F₂")}
+      arw(c2,o,r,cor,5,"");if(Math.hypot(r[0]-o[0],r[1]-o[1])>20){c2.fillStyle=cor;c2.font="800 15px Archivo, sans-serif";const nx=-(r[1]-o[1]),ny=r[0]-o[0],nl=Math.hypot(nx,ny)||1;c2.fillText("R",(o[0]+r[0])/2+nx/nl*14-5,(o[1]+r[1])/2+ny/nl*14+5)}[a,b].forEach(q=>{c2.strokeStyle=ink;c2.lineWidth=2;c2.beginPath();c2.arc(q[0],q[1],9,0,7);c2.stroke()})}
+  });
+}};
+
+/* ================= JUEGOS NUEVOS ================= */
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-ZÑ ]/g,"");
+function sortGame(el,g){
+  let items,i,score;
+  const start=()=>{items=shuffle(g.items);i=0;score=0;draw()};
+  const draw=()=>{
+    if(i>=items.length){el.innerHTML=`<h2>${g.title}</h2><div class="score"><div class="st">${score===items.length?"⭐⭐⭐":score>=items.length*.7?"⭐⭐☆":"⭐☆☆"}</div><b>${score} / ${items.length}</b></div><div class="row" style="justify-content:center"><button class="btn pri" id="sgr">Jugar otra vez</button></div>`;if(score>=items.length*.7)sfx.win();el.querySelector("#sgr").onclick=start;return}
+    const it=items[i];
+    el.innerHTML=`<h2>${g.title}</h2><div class="top" style="display:flex;justify-content:space-between;color:var(--muted);font-weight:700"><span>${g.sub}</span><span>${i+1} / ${items.length}</span></div><div class="sortcard">${it[0]}</div><div class="cats">${g.cats.map((c,k)=>`<button data-c="${k}">${c}</button>`).join("")}</div><p class="fb" id="sgf"></p>`;
+    el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.c===it[1];el.querySelectorAll("[data-c]").forEach(x=>x.disabled=true);
+      const f=el.querySelector("#sgf");if(ok){score++;sfx.ok();f.className="fb ok";f.textContent="¡Correcto!"}else{sfx.bad();f.className="fb bad";f.textContent="Era: "+g.cats[it[1]]}
+      setTimeout(()=>{i++;draw()},ok?650:1300)})};
+  start();
+}
+function wordsGame(el,g){
+  let list,i,score;
+  const start=()=>{list=shuffle(g.words);i=0;score=0;draw()};
+  const draw=()=>{
+    if(i>=list.length){el.innerHTML=`<h2>${g.title}</h2><div class="score"><div class="st">🧩</div><b>${score} / ${list.length}</b><p>palabras resueltas sin pista</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="wgr">Jugar otra vez</button></div>`;sfx.win();el.querySelector("#wgr").onclick=start;return}
+    const [clue,ans]=list[i];let hints=0;
+    el.innerHTML=`<h2>${g.title}</h2><div class="top" style="display:flex;justify-content:space-between;color:var(--muted);font-weight:700"><span>${g.sub}</span><span>${i+1} / ${list.length}</span></div>
+     <p class="qt" style="margin-top:12px">${clue}</p><div class="wbox" id="wb"></div>
+     <div class="answer"><input id="wi" type="text" autocomplete="off" autocapitalize="characters" aria-label="Tu palabra" style="width:100%;max-width:280px;text-transform:uppercase"><button class="btn pri" id="wc2">Comprobar</button></div>
+     <div class="row"><button class="btn ghost" id="wh">Pista: una letra</button><button class="btn ghost" id="ws">Saltar</button></div><p class="fb" id="wf"></p>`;
+    const inp=el.querySelector("#wi"),wb=el.querySelector("#wb");
+    const paint=()=>{const v=norm(inp.value).replace(/ /g,"");let k=0;wb.innerHTML=[...ans].map(ch=>ch===" "?`<span class="gap"></span>`:`<span class="${v[k]?"f":""}">${v[k++]||""}</span>`).join("")};
+    inp.oninput=paint;paint();
+    const ok=()=>{const v=norm(inp.value).replace(/ /g,"");const f=el.querySelector("#wf");
+      if(v===ans.replace(/ /g,"")){if(!hints)score++;sfx.ok();f.className="fb ok";f.textContent="¡Correcto! "+ans;setTimeout(()=>{i++;draw()},900)}else{sfx.bad();f.className="fb bad";f.textContent="Todavía no. Revisa la pista o pide una letra."}};
+    el.querySelector("#wc2").onclick=ok;inp.onkeydown=e=>{if(e.key==="Enter")ok()};
+    el.querySelector("#wh").onclick=()=>{hints++;const a=ans.replace(/ /g,""),v=norm(inp.value).replace(/ /g,"");let k=0;while(k<v.length&&v[k]===a[k])k++;inp.value=a.slice(0,Math.min(a.length,k+1));paint();inp.focus()};
+    el.querySelector("#ws").onclick=()=>{const f=el.querySelector("#wf");f.className="fb bad";f.textContent="La respuesta era: "+ans;setTimeout(()=>{i++;draw()},1400)};
+  };
+  start();
+}
+function tonesGame(el){
+  let i,score,pair;
+  const play=f=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();const o=AC.createOscillator(),gg=AC.createGain(),t=AC.currentTime;o.frequency.value=f;gg.gain.setValueAtTime(.0001,t);gg.gain.exponentialRampToValueAtTime(.16,t+.03);gg.gain.setValueAtTime(.16,t+.55);gg.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(gg).connect(AC.destination);o.start(t);o.stop(t+.75)}catch(e){}};
+  const start=()=>{i=0;score=0;draw()};
+  const draw=()=>{
+    if(i>=8){el.innerHTML=`<h2>¿Grave o agudo?</h2><div class="score"><div class="st">${score>=7?"⭐⭐⭐":score>=5?"⭐⭐☆":"⭐☆☆"}</div><b>${score} / 8</b><p>${score>=7?"¡Tienes un gran oído!":"Las diferencias pequeñas son difíciles. ¡Inténtalo otra vez!"}</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="tgr">Jugar otra vez</button></div>`;el.querySelector("#tgr").onclick=start;return}
+    const base=180+Math.random()*700,ratio=i<4?1.5+Math.random()*.5:1.12+Math.random()*.2,hi=Math.random()<.5;pair=hi?[base*ratio,base]:[base,base*ratio];
+    el.innerHTML=`<h2>¿Grave o agudo?</h2><p class="sub">Escucha los dos sonidos y elige cuál es más agudo (mayor frecuencia). Ronda ${i+1} de 8 · Puntos: ${score}</p>
+     <div class="row"><button class="btn" id="tA">🔊 Sonido 1</button><button class="btn" id="tB">🔊 Sonido 2</button></div>
+     <div class="cats" style="margin-top:12px"><button data-a="0">El 1 es más agudo</button><button data-a="1">El 2 es más agudo</button></div><p class="fb" id="tgf"></p>`;
+    el.querySelector("#tA").onclick=()=>play(pair[0]);el.querySelector("#tB").onclick=()=>play(pair[1]);
+    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const right=pair[0]>pair[1]?0:1,ok=+b.dataset.a===right;el.querySelectorAll("[data-a]").forEach(x=>x.disabled=true);
+      const f=el.querySelector("#tgf");if(ok){score++;f.className="fb ok";f.textContent=`¡Correcto! ${Math.round(pair[right])} Hz contra ${Math.round(pair[1-right])} Hz.`}else{f.className="fb bad";f.textContent=`Era el ${right+1}: ${Math.round(pair[right])} Hz contra ${Math.round(pair[1-right])} Hz.`}
+      setTimeout(()=>{i++;draw()},1500)})};
+  start();
+}
 
 /* ================= NAVEGACIÓN ================= */
 function renderNav(cur){
@@ -487,13 +1279,13 @@ function renderHome(){
     <div>
       <h1>Física</h1>
       <span class="by">powered by <b>elprofe chan</b></span>
-      <p class="lead">Explora las infografías tocando cada parte, resuelve problemas paso a paso, experimenta en el laboratorio y pon a prueba lo que sabes con juegos.</p>
-      <div class="cta"><button class="btn pri" data-go="conceptos">Empezar por los conceptos</button><button class="btn" data-go="metodo">Investigar con un péndulo</button></div>
+      <p class="lead">${T.length} temas de Física para secundaria. Explora cada tema tocando sus partes, resuelve problemas paso a paso, experimenta en el laboratorio y pon a prueba lo que sabes con juegos.</p>
+      <div class="cta"><button class="btn pri" data-go="${T[0].id}">Empezar por el tema 1</button><button class="btn" data-go="fuerzas">Ir al tema más reciente: las fuerzas</button></div>
     </div>
     <div class="fig"><canvas id="heroC" aria-label="Péndulo animado con sus vectores de velocidad y gravedad"></canvas><span class="cap">Péndulo: la gravedad (azul) lo jala hacia abajo; la velocidad (rojo) cambia en cada punto.</span></div>
   </section>
   <h2 class="sec-h">Temas</h2>
-  <div class="cards">${T.map(t=>`<button class="tcard" data-go="${t.id}" style="--tc:${t.tc}"><div class="th" style="background-image:url(${IMG[t.id]})"></div><div class="tx"><h3>${t.title}</h3><p class="meta">${t.parts.length} partes para explorar · ${t.ex?"5 ejercicios paso a paso":"investigación guiada"} · laboratorio · juegos</p></div></button>`).join("")}</div>
+  <div class="cards">${T.map((t,n)=>`<button class="tcard" data-go="${t.id}" style="--tc:${t.tc}">${IMG[t.id]?`<div class="th" style="background-image:url(${IMG[t.id]})"></div>`:`<div class="th art">${art(t.id)}</div>`}<div class="tx"><span class="num">Tema ${n+1}</span><h3>${t.title}</h3><p class="meta">${t.parts.length} partes para explorar · ${t.ex?t.ex.length+" ejercicios paso a paso":"investigación guiada"}${hasLab(t)?" · laboratorio":""} · juegos</p></div></button>`).join("")}</div>
   <footer>Física Interactiva · powered by <b>elprofe chan</b></footer>`;
   $("#main").onclick=e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go};
   heroPendulum($("#heroC"));
@@ -522,19 +1314,20 @@ function heroPendulum(c){
 }
 
 /* ================= TEMA ================= */
+const hasLab=t=>t.id==='conceptos'||t.id==='unidades'||!!LABS[t.id];
 function renderTopic(t){
   const seen=store.get("seen-"+t.id,[]);
-  const tabs=[["ig","Infografía"],["pasos",t.ex?"Paso a paso":"Investigación paso a paso"],["lab","Laboratorio"],["juegos","Juegos"]].filter(x=>!(t.id==="metodo"&&x[0]==="lab"));
+  const tabs=[["ig",IMG[t.id]?"Infografía":"Explora"],["pasos",t.ex?"Paso a paso":"Investigación paso a paso"],["lab","Laboratorio"],["juegos","Juegos"]].filter(x=>!(x[0]==="lab"&&!hasLab(t)));
   const curTab=store.get("tab-"+t.id,"ig");
   $("#main").style.setProperty("--tc",t.tc);
   $("#main").innerHTML=`
   <header class="thead"><div><h1>${t.title}</h1><p>${t.intro}</p></div></header>
   <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===curTab}">${l}</button>`).join("")}</div>
   <section class="panel" data-p="ig">
-    <div class="ig">
+    ${IMG[t.id]?`<div class="ig">
       <div>
         <div class="imgwrap"><img src="${IMG[t.id]}" alt="Infografía: ${t.title}" width="1224" height="1285">
-          ${t.parts.map((p,i)=>`<button class="hs ${seen.includes(i)?"seen":""}" data-part="${i}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" aria-label="Ver más: ${p.t}"><span class="dot">${i+1}</span></button>`).join("")}
+          ${t.parts.map((p,i)=>p.x==null?"":`<button class="hs ${seen.includes(i)?"seen":""}" data-part="${i}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" aria-label="Ver más: ${p.t}"><span class="dot">${i+1}</span></button>`).join("")}
         </div>
         <div class="imgbar"><div class="prog"><span id="progT"></span><span class="bar"><i id="progB"></i></span></div><button class="btn ghost" id="bigImg">Ver infografía en grande</button></div>
       </div>
@@ -543,7 +1336,17 @@ function renderTopic(t){
         <div class="parts">${t.parts.map((p,i)=>`<button class="part ${seen.includes(i)?"seen":""}" data-part="${i}"><span class="n">${i+1}</span>${p.t}</button>`).join("")}</div>
         <div class="facts"><h3>Idea clave</h3><p>${t.facts}</p></div>
       </div>
-    </div>
+    </div>`:`<div class="ig">
+      <div>
+        <div class="artbox">${art(t.id)}</div>
+        <div class="imgbar"><div class="prog"><span id="progT"></span><span class="bar"><i id="progB"></i></span></div></div>
+        <div class="facts"><h3>Idea clave</h3><p>${t.facts}</p></div>
+      </div>
+      <div>
+        <p class="hint">Toca una tarjeta para ampliar la información.</p>
+        <div class="parts">${t.parts.map((p,i)=>`<button class="part ${seen.includes(i)?"seen":""}" data-part="${i}"><span class="n">${i+1}</span><span class="tx2">${p.t}<small>${p.sub||""}</small></span></button>`).join("")}</div>
+      </div>
+    </div>`}
   </section>
   <section class="panel" data-p="pasos" id="pPasos"></section>
   <section class="panel" data-p="lab" id="pLab"></section>
@@ -554,9 +1357,9 @@ function renderTopic(t){
     const p=e.target.closest("[data-part]");if(p){openSheet(t,+p.dataset.part);return}
     const tb=e.target.closest("[data-tab]");if(tb){showTab(t,tb.dataset.tab)}
   };
-  $("#bigImg").onclick=()=>openLB(IMG[t.id],t.title);
+  if(IMG[t.id])$("#bigImg").onclick=()=>openLB(IMG[t.id],t.title);
   updProg(t);
-  renderPasos(t);if(t.id!=="metodo")renderLab(t);renderGames(t);
+  renderPasos(t);if(hasLab(t))renderLab(t);renderGames(t);
   showTab(t,tabs.some(x=>x[0]===curTab)?curTab:"ig");
 }
 function showTab(t,k){
@@ -572,9 +1375,9 @@ let shCtx=null;
 function openSheet(t,i){
   const p=t.parts[i];shCtx={t,i};
   const s=store.get("seen-"+t.id,[]);if(!s.includes(i)){s.push(i);store.set("seen-"+t.id,s);document.querySelectorAll(`[data-part="${i}"]`).forEach(b=>b.classList.add("seen"));updProg(t);
-    if(s.length===t.parts.length){sfx.win();toast("¡Exploraste toda la infografía! Ahora prueba los juegos.")}}
+    if(s.length===t.parts.length){sfx.win();toast("¡Exploraste todo el tema! Ahora prueba los juegos.")}}
   const sh=$("#sheet");sh.style.setProperty("--tc",t.tc);
-  sh.innerHTML=`<div class="sh-top"><small>${t.short} · parte ${i+1} de ${t.parts.length}</small><h2 id="shTitle">${p.t}</h2><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
+  sh.innerHTML=`<div class="sh-top"><small>${t.short} · parte ${i+1} de ${t.parts.length}</small><h2 id="shTitle">${p.t}</h2>${p.sub?`<span class="sub2">${p.sub}</span>`:""}<button class="x" id="shX" aria-label="Cerrar">✕</button></div>
   <div class="sh-body">
     <p class="quote">«${p.q}»</p>
     <div><h3>Amplía la información</h3><ul>${p.mas.map(m=>`<li>${m}</li>`).join("")}</ul></div>
@@ -611,22 +1414,28 @@ function renderPasos(t){
     box.innerHTML=`<div class="ex-pick">${t.ex.map((x,i)=>`<button data-ex="${i}" aria-pressed="${i===cur}" class="${done.includes(i)?"done":""}">${i+1}. ${x.t}</button>`).join("")}</div>
     <div class="excard">
       <div><h2>Ejercicio ${cur+1}: ${e.t}</h2><p class="q">${e.q}</p>
-        <div class="answer"><label for="ans">Tu respuesta:</label><input id="ans" type="text" inputmode="decimal" autocomplete="off"><span class="u">${e.u}</span><button class="btn pri" id="chk">Comprobar</button></div>
+        ${e.o?`<div class="opts">${e.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join("")}</div>`:`<div class="answer"><label for="ans">Tu respuesta:</label><input id="ans" type="text" inputmode="decimal" autocomplete="off"><span class="u">${e.u}</span><button class="btn pri" id="chk">Comprobar</button></div>`}
         <p class="fb" id="fb" aria-live="polite"></p>
-        <div class="row"><button class="btn" id="nx">Ver siguiente paso</button><button class="btn ghost" id="all">Ver todo</button></div>
+        <div class="row"><button class="btn" id="nx">${e.o?"Ver siguiente pista":"Ver siguiente paso"}</button><button class="btn ghost" id="all">Ver todo</button></div>
       </div>
-      <div><h3 style="margin-bottom:8px">Solución paso a paso</h3><ol class="steps" id="st"></ol></div>
+      <div><h3 style="margin-bottom:8px">${e.o?"Pistas y solución":"Solución paso a paso"}</h3><ol class="steps" id="st"></ol></div>
     </div>`;
     const st=$("#st");
     const paint=()=>{st.innerHTML=e.s.map((s,i)=>i<shown?`<li><b>${i+1}</b><span>${s}</span></li>`:`<li class="lock"><b>${i+1}</b><span>Paso oculto</span></li>`).join("");$("#nx").disabled=shown>=e.s.length};
     paint();
     $("#nx").onclick=()=>{shown++;sfx.tick();paint()};
     $("#all").onclick=()=>{shown=e.s.length;paint()};
+    const win=()=>{shown=e.s.length;paint();if(!done.includes(cur)){done.push(cur);store.set("done-"+t.id,done);document.querySelector(`[data-ex="${cur}"]`).classList.add("done")}
+      if(done.length===t.ex.length)setTimeout(()=>{sfx.win();toast(`¡Resolviste los ${t.ex.length} ejercicios!`)},500)};
+    if(e.o){box.querySelectorAll(".opts [data-k]").forEach(b=>b.onclick=()=>{const fb=$("#fb"),ok=+b.dataset.k===e.c;
+      if(ok){box.querySelectorAll(".opts [data-k]").forEach(x=>x.disabled=true);b.classList.add("good");fb.className="fb ok";fb.textContent="¡Correcto! 🎉";sfx.ok();win()}
+      else{b.classList.add("wrong");b.disabled=true;fb.className="fb bad";fb.textContent="Todavía no. Pide una pista.";sfx.bad()}});
+      box.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{cur=+b.dataset.ex;draw()});return}
     const check=()=>{const v=parseFloat($("#ans").value.replace(/\s/g,"").replace(",","."));const fb=$("#fb");
       if(isNaN(v)){fb.className="fb bad";fb.textContent="Escribe un número.";return}
       if(Math.abs(v-e.a)<=Math.max(.011,Math.abs(e.a)*.005)){fb.className="fb ok";fb.textContent=`¡Correcto! ${fmt(e.a)} ${e.u} 🎉`;sfx.ok();shown=e.s.length;paint();
         if(!done.includes(cur)){done.push(cur);store.set("done-"+t.id,done);document.querySelector(`[data-ex="${cur}"]`).classList.add("done")}
-        if(done.length===t.ex.length)setTimeout(()=>{sfx.win();toast("¡Resolviste los 5 ejercicios!")},500)}
+        if(done.length===t.ex.length)setTimeout(()=>{sfx.win();toast(`¡Resolviste los ${t.ex.length} ejercicios!`)},500)}
       else{fb.className="fb bad";fb.textContent="Todavía no. Revisa el siguiente paso de la solución.";sfx.bad()}};
     $("#chk").onclick=check;$("#ans").onkeydown=ev=>{if(ev.key==="Enter")check()};
     box.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{cur=+b.dataset.ex;draw()});
@@ -730,6 +1539,7 @@ function pendulumScene(c,get,measure){
 /* ================= LABORATORIO ================= */
 function renderLab(t){
   const box=$("#pLab");
+  if(LABS[t.id]){LABS[t.id](box);return}
   if(t.id==="conceptos"){
     box.innerHTML=`<div class="lab">
     <div class="box"><h2>Empuja la caja</h2><p class="sub">Aplica una fuerza constante a una caja sobre hielo (sin fricción) a lo largo de 10 m. Observa cómo la fuerza se convierte en movimiento, trabajo y energía.</p>
@@ -801,11 +1611,10 @@ function renderLab(t){
 /* ================= JUEGOS ================= */
 function renderGames(t){
   const box=$("#pJuegos");
-  box.innerHTML=`<div class="games"><div class="box quiz" id="gQuiz"></div><div class="box" id="gTwo"></div></div>`;
+  const gs=t.games||(t.id==="conceptos"?[{type:"mem",title:"Memorama",pairs:t.mem}]:t.id==="unidades"?[{type:"race"}]:[]);
+  box.innerHTML=`<div class="games"><div class="box quiz" id="gQuiz"></div>${gs.map((g,i)=>`<div class="box" id="gX${i}"></div>`).join("")}</div>`;
   quiz($("#gQuiz"),t);
-  if(t.id==="conceptos")memorama($("#gTwo"),t);
-  if(t.id==="unidades")race($("#gTwo"),t);
-  if(t.id==="metodo")order($("#gTwo"),t);
+  gs.forEach((g,i)=>{const el=$("#gX"+i);if(g.type==="mem")memorama(el,g);if(g.type==="race")race(el,t);if(g.type==="order")order(el,g);if(g.type==="sort")sortGame(el,g);if(g.type==="words")wordsGame(el,g);if(g.type==="tones")tonesGame(el)});
 }
 function quiz(el,t){
   let qs=shuffle(t.quiz),i=0,score=0;
@@ -823,10 +1632,10 @@ function quiz(el,t){
       $("#qn").onclick=()=>{i++;draw()};$("#qn").focus({preventScroll:true})});
   };draw();
 }
-function memorama(el,t){
+function memorama(el,g){const N=g.pairs.length;
   let cards,open,found,moves,lock;
-  const start=()=>{cards=shuffle(t.mem.flatMap((p,i)=>[{i,k:1,s:p[0]},{i,k:0,s:p[1]}]));open=[];found=0;moves=0;lock=false;draw()};
-  const draw=()=>{el.innerHTML=`<h2>Memorama</h2><p class="sub">Une cada concepto con su definición. Intentos: <b id="mv">${moves}</b> · Parejas: <b id="fd">${found}</b>/8</p>
+  const start=()=>{cards=shuffle(g.pairs.flatMap((p,i)=>[{i,k:1,s:p[0]},{i,k:0,s:p[1]}]));open=[];found=0;moves=0;lock=false;draw()};
+  const draw=()=>{el.innerHTML=`<h2>${g.title}</h2><p class="sub">Une cada concepto con su pareja. Intentos: <b id="mv">${moves}</b> · Parejas: <b id="fd">${found}</b>/${N}</p>
     <div class="mem">${cards.map((c,j)=>`<button class="card" data-j="${j}" aria-label="Carta ${j+1}"><span class="in"><span class="f">?</span><span class="b ${c.k?"k":""}">${c.s}</span></span></button>`).join("")}</div><div class="row"><button class="btn ghost" id="mr">Revolver de nuevo</button></div>`;
     $("#mr").onclick=start;
     el.querySelectorAll(".card").forEach(b=>b.onclick=()=>{
@@ -834,7 +1643,7 @@ function memorama(el,t){
       b.classList.add("flip");sfx.tick();open.push(j);
       if(open.length===2){moves++;$("#mv").textContent=moves;const[a,c]=open.map(n=>cards[n]);const bs=open.map(n=>el.querySelector(`[data-j="${n}"]`));open=[];
         if(a.i===c.i&&a.k!==c.k){bs.forEach(x=>{x.classList.remove("flip");x.classList.add("done")});found++;$("#fd").textContent=found;sfx.ok();
-          if(found===8){setTimeout(()=>{sfx.win();toast(`¡Completaste el memorama en ${moves} intentos!`)},400)}}
+          if(found===N){setTimeout(()=>{sfx.win();toast(`¡Completaste el memorama en ${moves} intentos!`)},400)}}
         else{lock=true;setTimeout(()=>{bs.forEach(x=>x.classList.remove("flip"));lock=false},950)}}
     })};
   start();
@@ -851,13 +1660,13 @@ function race(el,t){
     el.innerHTML=`<h2>Carrera de unidades</h2><div class="score"><div class="st">⏱️</div><b>${score} puntos</b><p>Mejor puntuación: ${best}</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="rs">Otra vez</button></div>`;$("#rs").onclick=go};
   intro();
 }
-function order(el,t){
-  let next,t0,errs;
-  const start=()=>{next=0;errs=0;t0=performance.now();const sh=shuffle(t.order.map((s,i)=>i));
-    el.innerHTML=`<h2>Ordena los pasos</h2><p class="sub">Toca los pasos del método científico en el orden correcto.</p><p id="op" style="font-weight:700">Siguiente: paso 1</p><div class="order">${sh.map(i=>`<button data-i="${i}">${t.order[i]}</button>`).join("")}</div>`;
+function order(el,g){
+  let next,t0,errs;const it=g.items,N=it.length;
+  const start=()=>{next=0;errs=0;t0=performance.now();const sh=shuffle(it.map((s,i)=>i));
+    el.innerHTML=`<h2>${g.title}</h2><p class="sub">${g.sub}</p><p class="op" style="font-weight:700">Siguiente: número 1</p><div class="order">${sh.map(i=>`<button data-i="${i}">${it[i][0]}</button>`).join("")}</div>`;
     el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(b.classList.contains("placed"))return;const i=+b.dataset.i;
-      if(i===next){next++;b.classList.add("placed");b.textContent=`${next}. ${t.order[i]}`;sfx.ok();$("#op").textContent=next<6?`Siguiente: paso ${next+1}`:"¡Listo!";
-        if(next===6){const s=((performance.now()-t0)/1000).toFixed(1);setTimeout(()=>{sfx.win();el.insertAdjacentHTML("beforeend",`<div class="score"><div class="st">${errs===0?"⭐⭐⭐":errs<3?"⭐⭐☆":"⭐☆☆"}</div><b>${s} s</b><p>${errs} error${errs===1?"":"es"}</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="or">Jugar otra vez</button></div>`);$("#or").onclick=start},300)}}
+      if(i===next){next++;b.classList.add("placed");b.textContent=`${next}. ${it[i][0]}${it[i][1]?" · "+it[i][1]:""}`;sfx.ok();el.querySelector(".op").textContent=next<N?`Siguiente: número ${next+1}`:"¡Listo!";
+        if(next===N){const s=((performance.now()-t0)/1000).toFixed(1);setTimeout(()=>{sfx.win();el.insertAdjacentHTML("beforeend",`<div class="score"><div class="st">${errs===0?"⭐⭐⭐":errs<3?"⭐⭐☆":"⭐☆☆"}</div><b>${s} s</b><p>${errs} error${errs===1?"":"es"}</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="or">Jugar otra vez</button></div>`);el.querySelector("#or").onclick=start},300)}}
       else{errs++;sfx.bad();b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}})};
   start();
 }
